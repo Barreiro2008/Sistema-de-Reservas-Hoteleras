@@ -5,6 +5,8 @@
 **Fase actual:** Semana 1 — Análisis, Planificación, Arquitectura y Diseño  
 **Stack tecnológico:** Java (LTS), Spring Boot, PostgreSQL, Maven
 
+> **Documento consolidado:** [SRS_Sistema_de_Reservas_Hoteleras.pdf](SRS_Sistema_de_Reservas_Hoteleras.pdf)
+
 ---
 
 ## Índice General de Entregables (Semana 1)
@@ -33,6 +35,7 @@
 - [Arquitectura de software](04_arquitectura/arquitectura_software.md)
 - [Diagramas de arquitectura](04_arquitectura/diagramas_arquitectura.md)
 - [Decisiones arquitectónicas (ADR)](04_arquitectura/decisiones_arquitectonicas.md)
+- [Mapa preliminar de contratos API REST](04_arquitectura/contratos_api.md)
 
 ### 5. Base de Datos (`05_base_datos/`)
 - [Modelo Entidad-Relación (PostgreSQL)](05_base_datos/modelo_entidad_relacion.md)
@@ -46,8 +49,10 @@
 
 ### 7. Prototipos UX/UI (`07_prototipos/`)
 - [Especificación de interfaces](07_prototipos/especificacion_interfaces.md)
+- Prototipo web navegable: [`../prototipo/index.html`](../prototipo/index.html)
 
 ### 8. Calidad, Riesgos y Trazabilidad (`08_calidad/`)
 - [Atributos de calidad y seguridad](08_calidad/atributos_calidad.md)
 - [Riesgos del proyecto](08_calidad/riesgos_proyecto.md)
 - [Matriz de trazabilidad](08_calidad/matriz_trazabilidad.md)
+- [Guía rápida de sustentación (Semana 1)](08_calidad/guia_sustentacion_semana1.md)

@@ -4,20 +4,28 @@ Proyecto formativo SENA (ADSO) — Diseño, planificación y desarrollo de un Si
 
 - **Aprendiz:** Juan Manuel Barreiro Polo
 - **Metodología:** Scrum simplificado (4 semanas)
-- **Estado actual:** Semana 1 — Análisis, Requisitos, Planificación, Arquitectura y Diseño
+- **Estado actual:** Semana 1 completada — Análisis, Diseño, SRS PDF y Prototipo Web Navegable
 
-## Estructura de Documentación
+## Estructura del Repositorio
 
-Toda la documentación de análisis y diseño se encuentra organizada en la carpeta [`docs/`](docs/README.md):
+- `docs/` — Documentación completa de ingeniería de software ([Índice](docs/README.md)) y documento consolidado [SRS_Sistema_de_Reservas_Hoteleras.pdf](docs/SRS_Sistema_de_Reservas_Hoteleras.pdf).
+  - `docs/01_analisis/` — Planteamiento del problema, justificación, objetivos, alcance y actores.
+  - `docs/02_requisitos/` — 36 requisitos funcionales, 18 no funcionales, 16 reglas de negocio y 28 historias de usuario.
+  - `docs/03_planificacion/` — Product Goal, Product Backlog, Sprint Backlogs, cronograma y criterios Scrum.
+  - `docs/04_arquitectura/` — Arquitectura modular, diagramas, contratos REST y ADRs.
+  - `docs/05_base_datos/` — Modelo Entidad-Relación y diccionario de datos en PostgreSQL.
+  - `docs/06_uml/` — Diagramas UML (casos de uso, clases, actividades y secuencia).
+  - `docs/07_prototipos/` — Especificación UX/UI de las 15 interfaces del sistema.
+  - `docs/08_calidad/` — Atributos de calidad, riesgos, matriz de trazabilidad y guía de sustentación.
+- `prototipo/` — Prototipo web navegable en HTML5, CSS3 y JavaScript vanilla ([prototipo/index.html](prototipo/index.html)).
 
-- `docs/01_analisis/` — Planteamiento del problema, justificación, objetivos, alcance y actores.
-- `docs/02_requisitos/` — Requisitos funcionales, no funcionales, reglas de negocio e historias de usuario.
-- `docs/03_planificacion/` — Product Goal, Product Backlog, Sprint Backlogs, cronograma y criterios Scrum.
-- `docs/04_arquitectura/` — Arquitectura del sistema, diagramas y ADRs.
-- `docs/05_base_datos/` — Modelo Entidad-Relación y diccionario de datos en PostgreSQL.
-- `docs/06_uml/` — Diagramas UML (casos de uso, clases, actividades y secuencia).
-- `docs/07_prototipos/` — Especificación UX/UI de las interfaces del sistema.
-- `docs/08_calidad/` — Atributos de calidad, gestión de riesgos y matriz de trazabilidad.
+## Cómo probar el Prototipo Web (Semana 1)
+
+1. Abre [prototipo/index.html](prototipo/index.html) directamente en tu navegador o usando **Live Server** en Visual Studio Code.
+2. El prototipo utiliza datos de demostración almacenados localmente en `localStorage` (sin backend ni base de datos aún).
+3. Cuentas de demostración disponibles en `pages/login.html`:
+   - **Cliente:** `cliente@estadia.demo` / `Password123`
+   - **Administrador:** `admin@estadia.demo` / `Admin123`
 
 ## Flujo de Ramas (Git Flow adaptado)
 
