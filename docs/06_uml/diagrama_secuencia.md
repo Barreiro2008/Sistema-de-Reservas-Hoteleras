@@ -4,14 +4,13 @@ Este diagrama ilustra la interacción entre capas durante `CU-05: Crear reserva 
 
 ```mermaid
 sequenceDiagram
+    autonumber
     actor C as Cliente
     participant UI as Frontend Web
-    participant Sec as JwtAuthenticationFilter
+    participant Sec as Filtro JWT
     participant Ctrl as ReservaController
     participant Srv as ReservaService
-    participant HabRepo as HabitacionRepository
-    participant ResRepo as ReservaRepository
-    participant NotifSrv as NotificacionService
+    participant Repo as Repositorios JPA
     participant DB as PostgreSQL
 
     C->>UI: Confirma formulario de reserva
@@ -21,20 +20,17 @@ sequenceDiagram
     Ctrl->>Ctrl: Valida DTO (@Valid)
     Ctrl->>Srv: crearReserva(usuarioId, request)
     activate Srv
-    Srv->>HabRepo: findByIdWithLock(habitacionId)
-    HabRepo->>DB: SELECT ... FOR UPDATE
-    DB-->>HabRepo: Habitacion + Hotel
-    Srv->>Srv: Valida hotel activo, estado DISPONIBLE y capacidad
-    Srv->>ResRepo: existsSolapamiento(habitacionId, entrada, salida)
-    ResRepo->>DB: SELECT COUNT(*) ... WHERE estado IN ('PENDIENTE','CONFIRMADA')
-    DB-->>ResRepo: 0 (sin solapamiento)
-    Srv->>Srv: Calcula noches, precioTotal y codigoReserva
-    Srv->>ResRepo: save(reserva)
-    ResRepo->>DB: INSERT INTO reservas (...)
-    DB-->>ResRepo: Reserva guardada
-    Srv->>NotifSrv: registrarNotificacion(usuario, reserva, CREACION)
-    NotifSrv->>DB: INSERT INTO notificaciones (...)
-    DB-->>NotifSrv: OK
+    Srv->>Repo: Bloquea habitación (FOR UPDATE)
+    Repo->>DB: SELECT ... FROM habitaciones FOR UPDATE
+    DB-->>Repo: Habitacion + Hotel
+    Srv->>Srv: Valida hotel activo, estado y capacidad
+    Srv->>Repo: Verifica solapamiento de fechas
+    Repo->>DB: SELECT COUNT(*) ... WHERE estado IN ('PENDIENTE','CONFIRMADA')
+    DB-->>Repo: 0 (sin solapamiento)
+    Srv->>Srv: Calcula noches, total y código único
+    Srv->>Repo: Guarda Reserva y Notificación interna
+    Repo->>DB: INSERT INTO reservas / notificaciones
+    DB-->>Repo: Registros confirmados
     Srv-->>Ctrl: ReservaResponse
     deactivate Srv
     Ctrl-->>UI: 201 Created + ReservaResponse JSON
