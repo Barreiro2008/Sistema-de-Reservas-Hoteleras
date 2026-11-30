@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estadia — Reservas Hoteleras</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <div class="demo-notice">
+    <div class="container">
+      Prototipo académico (Semana 1) — Datos de demostración almacenados localmente en el navegador.
+    </div>
+  </div>
+
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" />
+          </svg>
+        </span>
+        <span>Estadia</span>
+      </a>
+
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Abrir menú" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12h18M3 6h18M3 18h18" />
+        </svg>
+      </button>
+
+      <div id="nav-menu" class="nav-menu">
+        <nav aria-label="Navegación principal">
+          <ul class="nav-links">
+            <li><a href="index.html" data-nav="inicio">Inicio</a></li>
+            <li><a href="pages/hoteles.html" data-nav="hoteles">Hoteles</a></li>
+            <li><a href="pages/mis-reservas.html" data-nav="mis-reservas">Mis reservas</a></li>
+          </ul>
+        </nav>
+        <div id="nav-actions" class="nav-actions"></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <img src="assets/images/hero-hotel.jpg" alt="Vista panorámica de hotel con piscina" class="hero-bg" />
+      <div class="container hero-content">
+        <span class="hero-eyebrow">Hospitalidad y reservas verificadas</span>
+        <h1>Encuentra y reserva el alojamiento ideal para tu próximo viaje</h1>
+        <p>Consulta disponibilidad real por fechas, compara tarifas transparentes y gestiona tus reservas sin complicaciones.</p>
+
+        <form id="home-search-form" class="search-bar" role="search" aria-label="Buscador de alojamientos">
+          <div class="form-group">
+            <label for="search-ubicacion">Ubicación o hotel</label>
+            <input type="text" id="search-ubicacion" placeholder="Ej. Cartagena, Medellín, Bogotá" />
+          </div>
+          <div class="form-group">
+            <label for="search-entrada">Fecha de entrada</label>
+            <input type="date" id="search-entrada" required />
+          </div>
+          <div class="form-group">
+            <label for="search-salida">Fecha de salida</label>
+            <input type="date" id="search-salida" required />
+          </div>
+          <div class="form-group">
+            <label for="search-huespedes">Huéspedes</label>
+            <input type="number" id="search-huespedes" min="1" max="10" value="2" required />
+          </div>
+          <button type="submit" class="btn btn-accent btn-search">Buscar</button>
+        </form>
+        <div id="home-search-error" class="alert alert-error" style="display:none; margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Hoteles destacados</h2>
+            <p class="section-subtitle">Alojamientos activos seleccionados para tu estadía (datos de demostración).</p>
+          </div>
+          <a href="pages/hoteles.html" class="btn btn-outline btn-sm">Ver todos los hoteles</a>
+        </div>
+        <div id="featured-hotels-grid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">¿Por qué reservar con Estadia?</h2>
+            <p class="section-subtitle">Diseñado para ofrecer claridad desde la búsqueda hasta el check-in.</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="card card-body">
+            <h3 style="margin-top:0;">Disponibilidad sin cruces</h3>
+            <p style="margin-bottom:0; color:var(--color-text-muted);">Validación automática de fechas de entrada y salida para evitar reservas superpuestas en la misma habitación.</p>
+          </div>
+          <div class="card card-body">
+            <h3 style="margin-top:0;">Tarifas transparentes</h3>
+            <p style="margin-bottom:0; color:var(--color-text-muted);">Visualiza el precio por noche, el conteo exacto de noches y el total estimado antes de confirmar tu solicitud.</p>
+          </div>
+          <div class="card card-body">
+            <h3 style="margin-top:0;">Gestión centralizada</h3>
+            <p style="margin-bottom:0; color:var(--color-text-muted);">Consulta tu código único de reserva, revisa el estado en tiempo real y cancela dentro de la política establecida.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Destinos recomendados</h2>
+            <p class="section-subtitle">Explora alojamientos en las principales ciudades del país.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <a href="pages/hoteles.html?ubicacion=Cartagena" class="card" style="display:grid; grid-template-columns:180px 1fr; text-decoration:none; color:inherit;">
+            <img src="assets/images/dest-cartagena.jpg" alt="Ciudad amurallada de Cartagena" style="width:100%; height:150px; object-fit:cover;" loading="lazy" />
+            <div class="card-body">
+              <h3 style="margin:0 0 6px;">Cartagena de Indias</h3>
+              <p style="margin:0; color:var(--color-text-muted); font-size:0.9rem;">Hoteles boutique en el Centro Histórico y opciones frente al mar Caribe.</p>
+            </div>
+          </a>
+          <a href="pages/hoteles.html?ubicacion=Medell%C3%ADn" class="card" style="display:grid; grid-template-columns:180px 1fr; text-decoration:none; color:inherit;">
+            <img src="assets/images/dest-medellin.jpg" alt="Panorámica urbana de Medellín" style="width:100%; height:150px; object-fit:cover;" loading="lazy" />
+            <div class="card-body">
+              <h3 style="margin:0 0 6px;">Medellín</h3>
+              <p style="margin:0; color:var(--color-text-muted); font-size:0.9rem;">Alojamientos modernos en El Poblado para viajes de negocio y descanso.</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>Estadia — Sistema de Reservas Hoteleras</h3>
+          <p>Plataforma web desarrollada como proyecto formativo SENA (ADSO) por Juan Manuel Barreiro Polo.</p>
+        </div>
+        <div>
+          <h3>Navegación</h3>
+          <ul>
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="pages/hoteles.html">Catálogo de hoteles</a></li>
+            <li><a href="pages/mis-reservas.html">Mis reservas</a></li>
+            <li><a href="pages/admin/dashboard.html">Panel administrativo</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Contacto</h3>
+          <p>Correo: soporte@estadia.demo</p>
+          <p>Teléfono: +57 601 000 0000</p>
+          <p>Colombia</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Estadia. Prototipo académico de demostración.</span>
+        <span>Arquitectura objetivo: Java + Spring Boot + PostgreSQL</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/hoteles.js"></script>
+  <script>
+    initNavbar('', 'inicio');
+    initHomePage();
+  </script>
+</body>
+</html>

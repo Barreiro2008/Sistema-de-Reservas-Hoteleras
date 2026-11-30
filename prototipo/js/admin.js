@@ -1,0 +1,356 @@
+/**
+ * Estadia — Módulo administrativo (Dashboard, Hoteles, Habitaciones y Reservas).
+ */
+
+function initAdminDashboard() {
+  const hotels = getHotels();
+  const rooms = getRooms();
+  const reservations = getReservations();
+
+  const elTotal = document.getElementById('kpi-total-reservas');
+  const elPend = document.getElementById('kpi-pendientes');
+  const elConf = document.getElementById('kpi-confirmadas');
+  const elHot = document.getElementById('kpi-hoteles');
+  const elHab = document.getElementById('kpi-habitaciones');
+
+  if (elTotal) elTotal.textContent = reservations.length;
+  if (elPend) elPend.textContent = reservations.filter(r => r.estado === 'PENDIENTE').length;
+  if (elConf) elConf.textContent = reservations.filter(r => r.estado === 'CONFIRMADA').length;
+  if (elHot) elHot.textContent = hotels.filter(h => h.activo).length;
+  if (elHab) elHab.textContent = rooms.filter(rm => rm.estado === 'DISPONIBLE').length;
+
+  const tbody = document.getElementById('dashboard-recent-tbody');
+  if (!tbody) return;
+
+  const recent = reservations.slice(0, 6);
+  tbody.innerHTML = recent.map(r => {
+    const hotel = hotels.find(h => Number(h.id) === Number(r.hotelId));
+    const room = rooms.find(rm => Number(rm.id) === Number(r.habitacionId));
+    return `
+      <tr>
+        <td><strong>${escapeHtml(r.codigo)}</strong></td>
+        <td>${escapeHtml(r.usuarioNombre)}</td>
+        <td>${escapeHtml(hotel ? hotel.nombre : '')} &middot; Hab. ${escapeHtml(room ? room.codigo : '')}</td>
+        <td>${escapeHtml(r.fechaEntrada)} / ${escapeHtml(r.fechaSalida)}</td>
+        <td>${formatCOP(r.precioTotal)}</td>
+        <td><span class="badge badge-${r.estado.toLowerCase()}">${escapeHtml(r.estado)}</span></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function initAdminHotels() {
+  const tbody = document.getElementById('admin-hotels-tbody');
+  const modal = document.getElementById('hotel-modal');
+  const form = document.getElementById('hotel-form');
+  const btnNew = document.getElementById('btn-new-hotel');
+  const btnClose = document.getElementById('btn-close-hotel-modal');
+  if (!tbody || !form) return;
+
+  function render() {
+    const hotels = getHotels();
+    tbody.innerHTML = hotels.map(h => `
+      <tr>
+        <td><strong>${escapeHtml(h.nombre)}</strong><br /><small style="color:var(--color-text-muted);">${escapeHtml(h.tipo)}</small></td>
+        <td>${escapeHtml(h.ciudad)}, ${escapeHtml(h.pais)}</td>
+        <td>${escapeHtml(h.telefono)}<br /><small>${escapeHtml(h.email)}</small></td>
+        <td><span class="badge ${h.activo ? 'badge-disponible' : 'badge-inactiva'}">${h.activo ? 'Activo' : 'Inactivo'}</span></td>
+        <td>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-outline btn-sm" data-edit="${h.id}">Editar</button>
+            <button type="button" class="btn btn-outline btn-sm" data-toggle="${h.id}">${h.activo ? 'Desactivar' : 'Activar'}</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+
+    tbody.querySelectorAll('[data-edit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const h = getHotels().find(item => item.id === Number(btn.dataset.edit));
+        if (!h) return;
+        document.getElementById('hotel-id').value = h.id;
+        document.getElementById('hotel-nombre').value = h.nombre;
+        document.getElementById('hotel-ciudad').value = h.ciudad;
+        document.getElementById('hotel-pais').value = h.pais;
+        document.getElementById('hotel-direccion').value = h.direccion;
+        document.getElementById('hotel-telefono').value = h.telefono;
+        document.getElementById('hotel-email').value = h.email;
+        document.getElementById('hotel-tipo').value = h.tipo;
+        document.getElementById('hotel-descripcion').value = h.descripcion;
+        document.getElementById('hotel-modal-title').textContent = 'Editar hotel';
+        modal.classList.add('open');
+      });
+    });
+
+    tbody.querySelectorAll('[data-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const list = getHotels();
+        const item = list.find(h => h.id === Number(btn.dataset.toggle));
+        if (item) {
+          item.activo = !item.activo;
+          saveHotels(list);
+          render();
+        }
+      });
+    });
+  }
+
+  btnNew?.addEventListener('click', () => {
+    form.reset();
+    document.getElementById('hotel-id').value = '';
+    document.getElementById('hotel-modal-title').textContent = 'Registrar nuevo hotel';
+    modal.classList.add('open');
+  });
+
+  btnClose?.addEventListener('click', () => modal.classList.remove('open'));
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const idVal = document.getElementById('hotel-id').value;
+    const list = getHotels();
+    const payload = {
+      nombre: document.getElementById('hotel-nombre').value.trim(),
+      ciudad: document.getElementById('hotel-ciudad').value.trim(),
+      pais: document.getElementById('hotel-pais').value.trim(),
+      direccion: document.getElementById('hotel-direccion').value.trim(),
+      telefono: document.getElementById('hotel-telefono').value.trim(),
+      email: document.getElementById('hotel-email').value.trim(),
+      tipo: document.getElementById('hotel-tipo').value,
+      descripcion: document.getElementById('hotel-descripcion').value.trim(),
+    };
+
+    if (idVal) {
+      const idx = list.findIndex(h => h.id === Number(idVal));
+      if (idx !== -1) list[idx] = { ...list[idx], ...payload };
+    } else {
+      list.push({
+        id: Date.now(),
+        ...payload,
+        calificacion: 4.5,
+        servicios: ['Wi-Fi', 'Aire acondicionado'],
+        imagen: 'assets/images/hotel-cartagena.jpg',
+        activo: true,
+      });
+    }
+
+    saveHotels(list);
+    modal.classList.remove('open');
+    render();
+  });
+
+  render();
+}
+
+function initAdminRooms() {
+  const tbody = document.getElementById('admin-rooms-tbody');
+  const modal = document.getElementById('room-modal');
+  const form = document.getElementById('room-form');
+  const hotelSelect = document.getElementById('room-hotel-id');
+  const filterHotel = document.getElementById('filter-room-hotel');
+  const btnNew = document.getElementById('btn-new-room');
+  const btnClose = document.getElementById('btn-close-room-modal');
+  if (!tbody || !form) return;
+
+  const hotels = getHotels();
+  if (hotelSelect) {
+    hotelSelect.innerHTML = hotels.map(h => `<option value="${h.id}">${escapeHtml(h.nombre)}</option>`).join('');
+  }
+  if (filterHotel) {
+    filterHotel.innerHTML = `<option value="">Todos los hoteles</option>` + hotels.map(h => `<option value="${h.id}">${escapeHtml(h.nombre)}</option>`).join('');
+    filterHotel.addEventListener('change', render);
+  }
+
+  function render() {
+    const selectedHotel = filterHotel ? filterHotel.value : '';
+    const rooms = getRooms().filter(r => !selectedHotel || String(r.hotelId) === selectedHotel);
+
+    tbody.innerHTML = rooms.map(r => {
+      const hotel = hotels.find(h => Number(h.id) === Number(r.hotelId));
+      return `
+        <tr>
+          <td><strong>#${escapeHtml(r.codigo)}</strong></td>
+          <td>${escapeHtml(hotel ? hotel.nombre : '')}</td>
+          <td>${escapeHtml(r.tipo)}</td>
+          <td>${r.capacidad} pers. / ${r.camas} camas</td>
+          <td>${formatCOP(r.precio)}</td>
+          <td><span class="badge badge-${r.estado.toLowerCase()}">${escapeHtml(r.estado)}</span></td>
+          <td>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm" data-edit="${r.id}">Editar</button>
+              <button type="button" class="btn btn-outline btn-sm" data-cycle="${r.id}">Cambiar estado</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    tbody.querySelectorAll('[data-edit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const r = getRooms().find(item => item.id === Number(btn.dataset.edit));
+        if (!r) return;
+        document.getElementById('room-id').value = r.id;
+        document.getElementById('room-hotel-id').value = r.hotelId;
+        document.getElementById('room-codigo').value = r.codigo;
+        document.getElementById('room-tipo').value = r.tipo;
+        document.getElementById('room-capacidad').value = r.capacidad;
+        document.getElementById('room-camas').value = r.camas;
+        document.getElementById('room-precio').value = r.precio;
+        document.getElementById('room-estado').value = r.estado;
+        document.getElementById('room-modal-title').textContent = 'Editar habitación';
+        modal.classList.add('open');
+      });
+    });
+
+    tbody.querySelectorAll('[data-cycle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const states = ['DISPONIBLE', 'MANTENIMIENTO', 'INACTIVA'];
+        const list = getRooms();
+        const r = list.find(item => item.id === Number(btn.dataset.cycle));
+        if (r) {
+          r.estado = states[(states.indexOf(r.estado) + 1) % states.length];
+          saveRooms(list);
+          render();
+        }
+      });
+    });
+  }
+
+  btnNew?.addEventListener('click', () => {
+    form.reset();
+    document.getElementById('room-id').value = '';
+    document.getElementById('room-modal-title').textContent = 'Registrar habitación';
+    modal.classList.add('open');
+  });
+
+  btnClose?.addEventListener('click', () => modal.classList.remove('open'));
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const idVal = document.getElementById('room-id').value;
+    const list = getRooms();
+    const payload = {
+      hotelId: Number(document.getElementById('room-hotel-id').value),
+      codigo: document.getElementById('room-codigo').value.trim(),
+      tipo: document.getElementById('room-tipo').value,
+      capacidad: Number(document.getElementById('room-capacidad').value),
+      camas: Number(document.getElementById('room-camas').value),
+      precio: Number(document.getElementById('room-precio').value),
+      estado: document.getElementById('room-estado').value,
+    };
+
+    if (idVal) {
+      const idx = list.findIndex(r => r.id === Number(idVal));
+      if (idx !== -1) list[idx] = { ...list[idx], ...payload };
+    } else {
+      list.push({
+        id: Date.now(),
+        ...payload,
+        servicios: ['Wi-Fi', 'TV'],
+        imagen: 'assets/images/room-estandar.jpg',
+        descripcion: `Habitación ${payload.tipo} con capacidad para ${payload.capacidad} personas.`,
+      });
+    }
+
+    saveRooms(list);
+    modal.classList.remove('open');
+    render();
+  });
+
+  render();
+}
+
+function initAdminReservations() {
+  const tbody = document.getElementById('admin-res-tbody');
+  const fEstado = document.getElementById('admin-res-estado');
+  const fCodigo = document.getElementById('admin-res-codigo');
+  const fFecha = document.getElementById('admin-res-fecha');
+  const alertBox = document.getElementById('admin-res-alert');
+  if (!tbody) return;
+
+  function render() {
+    const estado = fEstado?.value || '';
+    const codigo = (fCodigo?.value || '').trim().toLowerCase();
+    const fecha = fFecha?.value || '';
+    const hotels = getHotels();
+    const rooms = getRooms();
+
+    const list = getReservations().filter(r => {
+      if (estado && r.estado !== estado) return false;
+      if (codigo && !r.codigo.toLowerCase().includes(codigo) && !r.usuarioNombre.toLowerCase().includes(codigo)) return false;
+      if (fecha && (r.fechaEntrada > fecha || r.fechaSalida < fecha)) return false;
+      return true;
+    });
+
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--color-text-muted);">No hay reservas con esos filtros.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(r => {
+      const hotel = hotels.find(h => Number(h.id) === Number(r.hotelId));
+      const room = rooms.find(rm => Number(rm.id) === Number(r.habitacionId));
+      return `
+        <tr>
+          <td><strong>${escapeHtml(r.codigo)}</strong></td>
+          <td>${escapeHtml(r.usuarioNombre)}<br /><small style="color:var(--color-text-muted);">${escapeHtml(r.usuarioEmail)}</small></td>
+          <td>${escapeHtml(hotel ? hotel.nombre : '')}<br /><small>Hab. ${escapeHtml(room ? room.codigo : '')}</small></td>
+          <td>${escapeHtml(r.fechaEntrada)} &rarr; ${escapeHtml(r.fechaSalida)}</td>
+          <td>${formatCOP(r.precioTotal)}</td>
+          <td><span class="badge badge-${r.estado.toLowerCase()}">${escapeHtml(r.estado)}</span></td>
+          <td>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${r.estado === 'PENDIENTE' ? `<button type="button" class="btn btn-primary btn-sm" data-confirm="${r.id}">Confirmar</button>` : ''}
+              ${(r.estado === 'PENDIENTE' || r.estado === 'CONFIRMADA') ? `<button type="button" class="btn btn-danger btn-sm" data-cancel="${r.id}">Cancelar</button>` : ''}
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    tbody.querySelectorAll('[data-confirm]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const all = getReservations();
+        const item = all.find(r => r.id === Number(btn.dataset.confirm));
+        if (!item) return;
+        item.estado = 'CONFIRMADA';
+        saveReservations(all);
+        if (alertBox) {
+          alertBox.className = 'alert alert-success';
+          alertBox.textContent = `Reserva ${item.codigo} confirmada.`;
+          alertBox.style.display = 'block';
+        }
+        render();
+      });
+    });
+
+    tbody.querySelectorAll('[data-cancel]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const motivo = prompt('Ingresa el motivo obligatorio de cancelación (RN-012):');
+        if (!motivo || !motivo.trim()) {
+          if (alertBox) {
+            alertBox.className = 'alert alert-error';
+            alertBox.textContent = 'Debes indicar un motivo para cancelar la reserva (RN-012).';
+            alertBox.style.display = 'block';
+          }
+          return;
+        }
+        const all = getReservations();
+        const item = all.find(r => r.id === Number(btn.dataset.cancel));
+        if (!item) return;
+        item.estado = 'CANCELADA';
+        item.motivoCancelacion = motivo.trim();
+        saveReservations(all);
+        if (alertBox) {
+          alertBox.className = 'alert alert-success';
+          alertBox.textContent = `Reserva ${item.codigo} cancelada.`;
+          alertBox.style.display = 'block';
+        }
+        render();
+      });
+    });
+  }
+
+  [fEstado, fCodigo, fFecha].forEach(el => el?.addEventListener('input', render));
+  fEstado?.addEventListener('change', render);
+  render();
+}

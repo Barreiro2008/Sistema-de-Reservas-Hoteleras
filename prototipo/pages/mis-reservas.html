@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mis reservas — Estadia</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+</head>
+<body>
+  <div class="demo-notice">
+    <div class="container">Vista de cliente — Mostrando reservas de demostración asociadas al usuario activo (o cliente demo).</div>
+  </div>
+
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="../index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" />
+          </svg>
+        </span>
+        <span>Estadia</span>
+      </a>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Abrir menú" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12h18M3 6h18M3 18h18" />
+        </svg>
+      </button>
+      <div id="nav-menu" class="nav-menu">
+        <nav aria-label="Navegación principal">
+          <ul class="nav-links">
+            <li><a href="../index.html" data-nav="inicio">Inicio</a></li>
+            <li><a href="hoteles.html" data-nav="hoteles">Hoteles</a></li>
+            <li><a href="mis-reservas.html" data-nav="mis-reservas">Mis reservas</a></li>
+          </ul>
+        </nav>
+        <div id="nav-actions" class="nav-actions"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Mis reservas</h1>
+          <p class="section-subtitle">Consulta tus códigos de reserva, estados y gestiona cancelaciones.</p>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <label for="my-res-filter-estado" class="sr-only">Filtrar por estado</label>
+          <select id="my-res-filter-estado" style="min-width:180px;">
+            <option value="">Todos los estados</option>
+            <option value="PENDIENTE">Pendiente</option>
+            <option value="CONFIRMADA">Confirmada</option>
+            <option value="CANCELADA">Cancelada</option>
+            <option value="COMPLETADA">Completada</option>
+          </select>
+          <a href="reserva.html" class="btn btn-primary btn-sm">Nueva reserva</a>
+        </div>
+      </div>
+
+      <div id="my-res-alert" class="alert" style="display:none;" role="alert"></div>
+      <div id="my-reservations-list"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-bottom">
+      <span>&copy; 2026 Estadia — Sistema de Reservas Hoteleras</span>
+      <span><a href="../index.html">Inicio</a> &middot; <a href="hoteles.html">Hoteles</a></span>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+  <script src="../js/reservas.js"></script>
+  <script>
+    initNavbar('../', 'mis-reservas');
+    initMyReservationsPage();
+  </script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de hoteles — Estadia Admin</title>
+  <link rel="stylesheet" href="../../css/styles.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/admin.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="../../index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" />
+          </svg>
+        </span>
+        <span>Estadia Admin</span>
+      </a>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Abrir menú" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12h18M3 6h18M3 18h18" />
+        </svg>
+      </button>
+      <div id="nav-menu" class="nav-menu">
+        <nav aria-label="Navegación pública">
+          <ul class="nav-links">
+            <li><a href="../../index.html">Sitio público</a></li>
+            <li><a href="../hoteles.html">Catálogo</a></li>
+          </ul>
+        </nav>
+        <div id="nav-actions" class="nav-actions"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="admin-shell">
+    <aside class="admin-sidebar" aria-label="Menú administrativo">
+      <div class="admin-sidebar-title">Administración</div>
+      <a href="dashboard.html" class="admin-nav-link">Resumen general</a>
+      <a href="hoteles.html" class="admin-nav-link active">Gestión de hoteles</a>
+      <a href="habitaciones.html" class="admin-nav-link">Gestión de habitaciones</a>
+      <a href="reservas.html" class="admin-nav-link">Gestión de reservas</a>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-header">
+        <div>
+          <h1>Gestión de hoteles</h1>
+          <p class="section-subtitle">Registra, edita o activa/desactiva establecimientos del catálogo.</p>
+        </div>
+        <button type="button" id="btn-new-hotel" class="btn btn-primary">Registrar hotel</button>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Hotel</th>
+              <th>Ubicación</th>
+              <th>Contacto</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="admin-hotels-tbody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <div id="hotel-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hotel-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="hotel-modal-title">Registrar nuevo hotel</h2>
+        <button type="button" id="btn-close-hotel-modal" class="btn btn-outline btn-sm">Cerrar</button>
+      </div>
+      <form id="hotel-form">
+        <input type="hidden" id="hotel-id" />
+        <div class="form-group">
+          <label for="hotel-nombre">Nombre del hotel</label>
+          <input type="text" id="hotel-nombre" required />
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="hotel-ciudad">Ciudad</label>
+            <input type="text" id="hotel-ciudad" required />
+          </div>
+          <div class="form-group">
+            <label for="hotel-pais">País</label>
+            <input type="text" id="hotel-pais" value="Colombia" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="hotel-direccion">Dirección</label>
+          <input type="text" id="hotel-direccion" required />
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="hotel-telefono">Teléfono</label>
+            <input type="tel" id="hotel-telefono" required />
+          </div>
+          <div class="form-group">
+            <label for="hotel-email">Correo de contacto</label>
+            <input type="email" id="hotel-email" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="hotel-tipo">Tipo de alojamiento</label>
+          <select id="hotel-tipo">
+            <option value="Hotel Boutique">Hotel Boutique</option>
+            <option value="Hotel Urbano">Hotel Urbano</option>
+            <option value="Hotel Ejecutivo">Hotel Ejecutivo</option>
+            <option value="Resort Frente al Mar">Resort Frente al Mar</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="hotel-descripcion">Descripción</label>
+          <textarea id="hotel-descripcion" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Guardar hotel</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="../../js/main.js"></script>
+  <script src="../../js/admin.js"></script>
+  <script>
+    initNavbar('../../', '');
+    initAdminHotels();
+  </script>
+</body>
+</html>
