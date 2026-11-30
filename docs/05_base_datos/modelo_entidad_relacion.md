@@ -16,13 +16,15 @@ El modelo relacional se compone de **7 entidades** normalizadas hasta Tercera Fo
 
 ```mermaid
 erDiagram
+    direction TB
+
     ROLES ||--o{ USUARIOS : "asigna"
     USUARIOS ||--o{ RESERVAS : "realiza"
     USUARIOS ||--o{ NOTIFICACIONES : "recibe"
+    RESERVAS ||--o{ NOTIFICACIONES : "origina"
+    HABITACIONES ||--o{ RESERVAS : "se_asocia"
     HOTELES ||--o{ HABITACIONES : "contiene"
     TIPOS_HABITACION ||--o{ HABITACIONES : "clasifica"
-    HABITACIONES ||--o{ RESERVAS : "es_reservada_en"
-    RESERVAS ||--o{ NOTIFICACIONES : "origina"
 
     ROLES {
         bigint id PK
