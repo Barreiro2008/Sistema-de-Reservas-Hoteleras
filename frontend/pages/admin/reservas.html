@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de reservas — Estadia Admin</title>
+  <link rel="stylesheet" href="../../css/styles.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/admin.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="../../index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" />
+          </svg>
+        </span>
+        <span>Estadia Admin</span>
+      </a>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Abrir menú" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12h18M3 6h18M3 18h18" />
+        </svg>
+      </button>
+      <div id="nav-menu" class="nav-menu">
+        <nav aria-label="Navegación pública">
+          <ul class="nav-links">
+            <li><a href="../../index.html">Sitio público</a></li>
+            <li><a href="../hoteles.html">Catálogo</a></li>
+          </ul>
+        </nav>
+        <div id="nav-actions" class="nav-actions"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="admin-shell">
+    <aside class="admin-sidebar" aria-label="Menú administrativo">
+      <div class="admin-sidebar-title">Administración</div>
+      <a href="dashboard.html" class="admin-nav-link">Resumen general</a>
+      <a href="hoteles.html" class="admin-nav-link">Gestión de hoteles</a>
+      <a href="habitaciones.html" class="admin-nav-link">Gestión de habitaciones</a>
+      <a href="reservas.html" class="admin-nav-link active">Gestión de reservas</a>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-header">
+        <div>
+          <h1>Gestión de reservas</h1>
+          <p class="section-subtitle">Filtra, confirma o cancela solicitudes de reserva con motivo registrado.</p>
+        </div>
+      </div>
+
+      <div id="admin-res-alert" class="alert" style="display:none;" role="alert"></div>
+
+      <div class="admin-toolbar">
+        <div class="form-group">
+          <label for="admin-res-codigo">Código o cliente</label>
+          <input type="text" id="admin-res-codigo" placeholder="Ej. RES- o nombre" />
+        </div>
+        <div class="form-group">
+          <label for="admin-res-estado">Estado</label>
+          <select id="admin-res-estado">
+            <option value="">Todos</option>
+            <option value="PENDIENTE">PENDIENTE</option>
+            <option value="CONFIRMADA">CONFIRMADA</option>
+            <option value="CANCELADA">CANCELADA</option>
+            <option value="COMPLETADA">COMPLETADA</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="admin-res-fecha">Fecha dentro de estadía</label>
+          <input type="date" id="admin-res-fecha" />
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Cliente</th>
+              <th>Hotel y habitación</th>
+              <th>Fechas</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="admin-res-tbody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../js/main.js"></script>
+  <script src="../../js/admin.js"></script>
+  <script>
+    initNavbar('../../', '');
+    initAdminReservations();
+  </script>
+</body>
+</html>

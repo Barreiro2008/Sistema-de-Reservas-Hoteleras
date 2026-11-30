@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confirmar reserva — Estadia</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="../index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" />
+          </svg>
+        </span>
+        <span>Estadia</span>
+      </a>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Abrir menú" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12h18M3 6h18M3 18h18" />
+        </svg>
+      </button>
+      <div id="nav-menu" class="nav-menu">
+        <nav aria-label="Navegación principal">
+          <ul class="nav-links">
+            <li><a href="../index.html" data-nav="inicio">Inicio</a></li>
+            <li><a href="hoteles.html" data-nav="hoteles">Hoteles</a></li>
+            <li><a href="mis-reservas.html" data-nav="mis-reservas">Mis reservas</a></li>
+          </ul>
+        </nav>
+        <div id="nav-actions" class="nav-actions"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div id="reservation-flow-view">
+        <h1 class="section-title" style="margin-bottom:6px;">Completar solicitud de reserva</h1>
+        <p class="section-subtitle" style="margin-bottom:24px;">Verifica los datos de tu estadía antes de confirmar. No se realizan cobros en línea.</p>
+
+        <div class="checkout-layout">
+          <div class="card card-body">
+            <div id="reservation-alert" class="alert" style="display:none;" role="alert"></div>
+            <form id="reservation-form">
+              <div class="form-group">
+                <label for="res-hotel">1. Hotel seleccionado</label>
+                <select id="res-hotel" required></select>
+              </div>
+              <div class="form-group">
+                <label for="res-habitacion">2. Habitación</label>
+                <select id="res-habitacion" required></select>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="res-entrada">3. Fecha de entrada</label>
+                  <input type="date" id="res-entrada" required />
+                </div>
+                <div class="form-group">
+                  <label for="res-salida">Fecha de salida</label>
+                  <input type="date" id="res-salida" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="res-huespedes">4. Cantidad de huéspedes</label>
+                <input type="number" id="res-huespedes" min="1" max="10" value="2" required />
+              </div>
+              <div class="form-group">
+                <label for="res-observaciones">Observaciones (opcional)</label>
+                <textarea id="res-observaciones" placeholder="Ej. Hora estimada de llegada o solicitud especial"></textarea>
+              </div>
+              <button type="submit" class="btn btn-accent btn-block">Confirmar reserva</button>
+            </form>
+          </div>
+
+          <aside class="card card-body" aria-label="Resumen económico de la reserva">
+            <h2 style="margin:0 0 14px; font-size:1.15rem;">Resumen de la reserva</h2>
+            <div style="display:flex; flex-direction:column; gap:10px; font-size:0.93rem;">
+              <div><strong>Hotel:</strong> <span id="sum-hotel">—</span></div>
+              <div><strong>Habitación:</strong> <span id="sum-habitacion">—</span></div>
+              <div><strong>Fechas:</strong> <span id="sum-fechas">—</span></div>
+              <div><strong>Estancia:</strong> <span id="sum-noches">0 noches</span></div>
+              <div><strong>Tarifa por noche:</strong> <span id="sum-tarifa">$0</span></div>
+              <div style="border-top:1px solid var(--color-border); padding-top:12px; display:flex; justify-content:space-between; align-items:center;">
+                <strong>Total estimado</strong>
+                <strong id="sum-total" style="font-size:1.3rem; color:var(--color-primary);">$0</strong>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div id="reservation-confirm-view" class="card card-body" style="display:none; max-width:600px; margin:20px auto; text-align:center;">
+        <span class="badge badge-pendiente" style="margin-bottom:10px;">Estado inicial: PENDIENTE</span>
+        <h1 style="margin:0 0 8px;">¡Solicitud de reserva registrada!</h1>
+        <p style="color:var(--color-text-muted);">Guarda tu código único para consultar o gestionar tu reserva.</p>
+        <div class="alert alert-info" style="font-size:1.15rem; font-weight:700;" id="confirm-code">RES-00000000-0000</div>
+        <p><strong>Fechas:</strong> <span id="confirm-dates"></span></p>
+        <p><strong>Total calculado:</strong> <span id="confirm-total"></span></p>
+        <div style="display:flex; justify-content:center; gap:12px; margin-top:18px; flex-wrap:wrap;">
+          <a href="mis-reservas.html" class="btn btn-primary">Ver mis reservas</a>
+          <a href="hoteles.html" class="btn btn-outline">Seguir explorando</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../js/main.js"></script>
+  <script src="../js/reservas.js"></script>
+  <script>
+    initNavbar('../', 'hoteles');
+    initReservationPage();
+  </script>
+</body>
+</html>
