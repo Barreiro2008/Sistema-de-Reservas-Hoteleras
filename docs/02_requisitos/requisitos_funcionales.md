@@ -40,3 +40,18 @@ Este documento especifica los **36 requisitos funcionales** del Sistema de Reser
 | **RF-034** | Registro automático de notificaciones internas | El sistema debe generar una notificación interna para el cliente cuando su reserva sea creada, confirmada, modificada o cancelada. | Sistema | Must | HU-027 | Cada cambio de estado en una reserva crea un registro en la tabla de notificaciones asociado al cliente. |
 | **RF-035** | Consulta y lectura de notificaciones | El sistema debe permitir al cliente consultar sus notificaciones internas y marcarlas como leídas. | Cliente | Should | HU-027 | El cliente visualiza sus notificaciones ordenadas de la más reciente a la más antigua y puede marcarlas como leídas. |
 | **RF-036** | Generación de recordatorios internos de reserva | El sistema debe identificar y mostrar recordatorios internos para reservas `CONFIRMADA` cuya fecha de entrada sea próxima (ej. dentro de las próximas 48 horas). | Sistema / Cliente | Could | HU-028 | Al consultar sus reservas o notificaciones dentro de las 48 h previas al check-in, se visualiza el recordatorio correspondiente. |
+| **RF-037** | Calendario visual de disponibilidad | El sistema debe mostrar visualmente los días disponibles y ocupados de una habitación en un horizonte próximo (ej. 14 días) según sus reservas activas. | Visitante / Cliente | Must | HU-029 | Los días cubiertos por reservas `PENDIENTE` o `CONFIRMADA` aparecen marcados como ocupados. |
+| **RF-038** | Comprobante de reserva imprimible | El sistema debe generar una vista de comprobante con código único, titular, hotel, habitación, fechas, huéspedes, total y opción de impresión (sin QR de validación real en el MVP). | Cliente | Must | HU-029 | Al confirmar una reserva o consultarla en "Mis reservas", el usuario visualiza e imprime su comprobante completo. |
+| **RF-039** | Calendario básico de ocupación administrativa | El sistema debe mostrar en el panel administrativo una matriz de habitaciones vs. los próximos 7 días indicando disponibilidad u ocupación. | Administrador | Should | HU-030 | Las celdas reflejan en tiempo real las reservas `PENDIENTE`/`CONFIRMADA` y estados `MANTENIMIENTO`/`INACTIVA`. |
+| **RF-040** | Indicadores estadísticos básicos | El sistema debe mostrar en el panel administrativo la distribución de reservas por estado, por hotel y el porcentaje de ocupación del periodo próximo. | Administrador | Should | HU-030 | Los indicadores y porcentajes coinciden con los registros vigentes de reservas y habitaciones activas. |
+
+## Requisitos de Versión Futura (Fuera del MVP)
+
+| ID | Nombre | Descripción resumida | Versión objetivo |
+| :--- | :--- | :--- | :--- |
+| **RF-FUT-01** | Mapa interactivo de hoteles | Ubicación geográfica de hoteles en mapa con marcadores y ficha emergente. | Versión 2.0 |
+| **RF-FUT-02** | Lista de favoritos | Guardar y administrar hoteles favoritos persistidos por usuario en base de datos. | Versión 2.0 |
+| **RF-FUT-03** | Comparador de hoteles | Comparación lado a lado de hasta 3 hoteles por precio, servicios y calificación. | Versión 2.0 |
+| **RF-FUT-04** | Código QR de validación | Emisión y verificación de código QR firmado para check-in en recepción. | Versión 2.0 |
+| **RF-FUT-05** | Centro avanzado de alertas admin | Bandeja en tiempo real de alertas operativas configurables para administradores. | Versión 2.0 |
+| **RF-FUT-06** | Auditoría detallada de acciones | Registro histórico inmutable de toda acción administrativa con actor, fecha y detalle. | Versión 2.0 |

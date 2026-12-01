@@ -19,10 +19,10 @@
 - [Actores del sistema](01_analisis/actores_sistema.md)
 
 ### 2. Requisitos e Historias de Usuario (`02_requisitos/`)
-- [Requisitos funcionales (RF-001 a RF-036)](02_requisitos/requisitos_funcionales.md)
+- [Requisitos funcionales (RF-001 a RF-040 + Versión futura)](02_requisitos/requisitos_funcionales.md)
 - [Requisitos no funcionales (RNF-001 a RNF-018)](02_requisitos/requisitos_no_funcionales.md)
-- [Reglas de negocio (RN-001 a RN-016)](02_requisitos/reglas_negocio.md)
-- [Historias de usuario (HU-001 a HU-028)](02_requisitos/historias_usuario.md)
+- [Reglas de negocio (RN-001 a RN-018)](02_requisitos/reglas_negocio.md)
+- [Historias de usuario (HU-001 a HU-030 + Versión futura)](02_requisitos/historias_usuario.md)
 
 ### 3. Planificación Scrum (`03_planificacion/`)
 - [Product Goal](03_planificacion/product_goal.md)

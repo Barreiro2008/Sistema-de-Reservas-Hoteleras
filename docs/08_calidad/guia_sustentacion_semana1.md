@@ -15,13 +15,13 @@ Los hoteles pequeños y medianos que gestionan reservas en hojas de cálculo o m
 2. **En Spring Boot:** Transacción `@Transactional` con bloqueo pesimista (`SELECT ... FOR UPDATE`) al verificar disponibilidad.
 3. **En PostgreSQL:** Restricción de exclusión `EXCLUDE USING gist` con `daterange(fecha_entrada, fecha_salida, '[)')` como barrera final en base de datos.
 
-## 4. Cifras del alcance y planificación (Scrum)
+## 4. Cifras del alcance y planificación (Scrum — MVP)
 - **8 Épicas** (`EP-01` a `EP-08`)
-- **28 Historias de Usuario** (`HU-001` a `HU-028`, **76 Story Points** totales)
-- **36 Requisitos Funcionales** (`RF-001` a `RF-036`)
+- **30 Historias de Usuario MVP** (`HU-001` a `HU-030`, **81 Story Points** totales) + 6 historias de Versión Futura
+- **40 Requisitos Funcionales MVP** (`RF-001` a `RF-040`) + 6 futuros (`RF-FUT-01` a `RF-FUT-06`)
 - **18 Requisitos No Funcionales** (`RNF-001` a `RNF-018`)
-- **16 Reglas de Negocio** (`RN-001` a `RN-016`)
-- **31 Casos de Prueba trazados** (`CP-01` a `CP-31`)
+- **18 Reglas de Negocio** (`RN-001` a `RN-018`)
+- **33 Casos de Prueba trazados** (`CP-01` a `CP-33`)
 
 ## 5. Demostración en vivo recomendada
 1. Mostrar el documento consolidado `docs/SRS_Sistema_de_Reservas_Hoteleras.pdf` con los diagramas UML y el modelo ER.

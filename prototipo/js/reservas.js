@@ -8,12 +8,12 @@ function renderReceiptHtml(res, hotel, room) {
       <div class="receipt-header">
         <div>
           <strong style="font-size:1.1rem;">Comprobante de Reserva — Estadia</strong>
-          <div style="font-size:0.84rem; opacity:0.9;">Código: ${escapeHtml(res.codigo)}</div>
+          <div style="font-size:0.84rem; opacity:0.9;">Código único: ${escapeHtml(res.codigo)}</div>
         </div>
         <span class="badge badge-${res.estado.toLowerCase()}">${escapeHtml(res.estado)}</span>
       </div>
-      <div class="receipt-body">
-        <div style="display:flex; flex-direction:column; gap:7px; font-size:0.93rem;">
+      <div class="receipt-body" style="grid-template-columns:1fr;">
+        <div style="display:flex; flex-direction:column; gap:8px; font-size:0.94rem;">
           <div><strong>Huésped titular:</strong> ${escapeHtml(res.usuarioNombre)}</div>
           <div><strong>Hotel:</strong> ${escapeHtml(hotel ? `${hotel.nombre} (${hotel.ciudad})` : 'Hotel')}</div>
           <div><strong>Habitación:</strong> ${escapeHtml(room ? `${room.tipo} · #${room.codigo}` : '')}</div>
@@ -21,10 +21,6 @@ function renderReceiptHtml(res, hotel, room) {
           <div><strong>Estadía:</strong> ${res.noches} noche${res.noches === 1 ? '' : 's'} &middot; ${res.huespedes} huésped${res.huespedes === 1 ? '' : 'es'}</div>
           <div><strong>Total calculado:</strong> <strong style="font-size:1.15rem; color:var(--color-primary);">${formatCOP(res.precioTotal)}</strong></div>
           ${res.observaciones ? `<div><strong>Observaciones:</strong> ${escapeHtml(res.observaciones)}</div>` : ''}
-        </div>
-        <div class="receipt-qr">
-          ${renderDemoQrSvg(res.codigo)}
-          <div style="font-size:0.75rem; color:var(--color-text-muted); margin-top:4px;">QR demostrativo del código</div>
         </div>
       </div>
     </div>
@@ -246,7 +242,7 @@ function initMyReservationsPage() {
                   <td><span class="badge ${badgeClass}">${escapeHtml(r.estado)}</span></td>
                   <td>
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                      <button type="button" class="btn btn-outline btn-sm" data-action="receipt" data-id="${r.id}">Comprobante QR</button>
+                      <button type="button" class="btn btn-outline btn-sm" data-action="receipt" data-id="${r.id}">Comprobante</button>
                       ${canCancel ? `<button type="button" class="btn btn-danger btn-sm" data-action="cancel" data-id="${r.id}">Cancelar</button>` : ''}
                     </div>
                   </td>

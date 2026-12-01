@@ -27,3 +27,18 @@ Para mantener un alcance realista en cuatro semanas académicas, quedan **fuera 
 - **Clientes / Huéspedes:** obtienen transparencia en tarifas, consulta autónoma de disponibilidad en tiempo real y seguimiento claro de sus reservas.
 - **Administradores hoteleros:** reducen errores de sobreventa, centralizan su inventario y disponen de métricas de ocupación para la toma de decisiones.
 - **Equipo de desarrollo / Aprendiz SENA:** consolida una base arquitectónica y documental sólida, explicable y lista para sustentación.
+
+## 4. Clasificación de funcionalidades complementarias: MVP vs. Versión Futura
+
+| Funcionalidad propuesta | Clasificación | Justificación |
+| :--- | :--- | :--- |
+| **Calendario de disponibilidad** | **MVP** | Apoya directamente `RF-018`/`RF-020` y reduce errores de selección de fechas reutilizando la tabla `reservas`. |
+| **Comprobante de reserva (sin QR de validación)** | **MVP** | Complementa `RF-024` mostrando código único, hotel, habitación, fechas, huéspedes y total calculado, sin requerir nuevas tablas. |
+| **Calendario de ocupación administrativo (básico)** | **MVP** | Refuerza `RF-032` (control de ocupación en 7 días) con consultas directas sobre `habitaciones` y `reservas`. |
+| **Indicadores estadísticos (básicos)** | **MVP** | Cubiertos por `RF-032`/`RF-033` (conteo por estado, reservas por hotel y porcentaje de ocupación). |
+| **Mapa interactivo (Leaflet/OpenStreetMap)** | **Versión futura** | Aporta valor visual pero no es indispensable para reservar; requiere latitud/longitud en `hoteles` y dependencia externa de mapas. |
+| **Lista de favoritos** | **Versión futura** | No bloquea el flujo principal de reserva; en backend exigiría una nueva tabla `favoritos` y endpoints propios. |
+| **Comparador de hoteles** | **Versión futura** | Mejora de exploración no crítica para un MVP de 4 semanas. |
+| **QR de validación en comprobante** | **Versión futura** | La validación real por QR en recepción requiere endpoints de verificación y controles de seguridad adicionales. |
+| **Centro avanzado de alertas/notificaciones admin** | **Versión futura** | El MVP cubre reservas pendientes y notificaciones internas al cliente (`EP-08`); un centro avanzado queda para evolución posterior. |
+| **Historial detallado de auditoría** | **Versión futura** | Exigiría una tabla `auditoria_acciones` e interceptores transversales en todos los servicios administrativos. |

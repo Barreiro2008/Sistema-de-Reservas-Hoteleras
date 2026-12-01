@@ -1,8 +1,8 @@
 # Product Backlog
 
-El Product Backlog consolida las **28 historias de usuario** (`HU-001` a `HU-028`) priorizadas bajo MoSCoW, estimadas en Story Points (escala Fibonacci simplificada) y distribuidas entre los Sprints 2, 3 y 4 (ya que la Semana 1 / Sprint 1 está dedicada exclusivamente al análisis y diseño).
+El Product Backlog consolida las **30 historias de usuario del MVP** (`HU-001` a `HU-030`) priorizadas bajo MoSCoW, estimadas en Story Points (escala Fibonacci simplificada) y distribuidas entre los Sprints 2, 3 y 4 (ya que la Semana 1 / Sprint 1 está dedicada exclusivamente al análisis y diseño).
 
-**Total Story Points del producto:** 76 puntos.
+**Total Story Points del MVP:** 81 puntos.
 
 | ID | Épica | Nombre de la historia | Prioridad | Story Points | Dependencias | Sprint propuesto | Estado |
 | :--- | :--- | :--- | :--- | :---: | :--- | :--- | :--- |
@@ -34,3 +34,14 @@ El Product Backlog consolida las **28 historias de usuario** (`HU-001` a `HU-028
 | **HU-026** | EP-07 | Generación de reportes de ocupación por periodo y hotel | Should | 5 | HU-025 | Sprint 3 (Backend/UI) / Sprint 4 (Ajustes) | Refinado |
 | **HU-027** | EP-08 | Consulta y lectura de notificaciones internas | Should | 3 | HU-017 | Sprint 3 (Backend/UI) | Refinado |
 | **HU-028** | EP-08 | Recordatorios internos de próximas reservas | Could | 2 | HU-023, HU-027 | Sprint 4 (Pulido y pruebas) | Refinado |
+| **HU-029** | EP-04 / EP-05 | Visualización de calendario de disponibilidad y comprobante de reserva | Must | 3 | HU-014, HU-017 | Sprint 3 (Backend/UI) | Refinado |
+| **HU-030** | EP-07 | Calendario básico de ocupación e indicadores en panel administrativo | Should | 2 | HU-025 | Sprint 3 (Backend/UI) / Sprint 4 | Refinado |
+
+## Elementos de Versión Futura (Post-MVP — No asignados a Sprints 1–4)
+
+- `HU-FUT-01`: Mapa interactivo de hoteles (Leaflet/OpenStreetMap)
+- `HU-FUT-02`: Lista de hoteles favoritos
+- `HU-FUT-03`: Comparador de hasta 3 hoteles
+- `HU-FUT-04`: Código QR de validación en recepción
+- `HU-FUT-05`: Centro avanzado de alertas administrativas
+- `HU-FUT-06`: Historial detallado de auditoría administrativa
