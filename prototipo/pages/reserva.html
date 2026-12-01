@@ -53,6 +53,7 @@
               <div class="form-group">
                 <label for="res-habitacion">2. Habitación</label>
                 <select id="res-habitacion" required></select>
+                <div id="res-room-calendar"></div>
               </div>
               <div class="grid-2">
                 <div class="form-group">
@@ -93,14 +94,13 @@
         </div>
       </div>
 
-      <div id="reservation-confirm-view" class="card card-body" style="display:none; max-width:600px; margin:20px auto; text-align:center;">
-        <span class="badge badge-pendiente" style="margin-bottom:10px;">Estado inicial: PENDIENTE</span>
-        <h1 style="margin:0 0 8px;">¡Solicitud de reserva registrada!</h1>
-        <p style="color:var(--color-text-muted);">Guarda tu código único para consultar o gestionar tu reserva.</p>
-        <div class="alert alert-info" style="font-size:1.15rem; font-weight:700;" id="confirm-code">RES-00000000-0000</div>
-        <p><strong>Fechas:</strong> <span id="confirm-dates"></span></p>
-        <p><strong>Total calculado:</strong> <span id="confirm-total"></span></p>
+      <div id="reservation-confirm-view" style="display:none; max-width:720px; margin:20px auto;">
+        <div class="alert alert-success" style="text-align:center;">
+          <strong>¡Solicitud de reserva registrada!</strong> Guarda o imprime tu comprobante con el código único.
+        </div>
+        <div id="confirm-receipt-slot"></div>
         <div style="display:flex; justify-content:center; gap:12px; margin-top:18px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="window.print()">Imprimir comprobante</button>
           <a href="mis-reservas.html" class="btn btn-primary">Ver mis reservas</a>
           <a href="hoteles.html" class="btn btn-outline">Seguir explorando</a>
         </div>
