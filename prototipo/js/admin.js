@@ -1,5 +1,5 @@
 /**
- * Estadia — Módulo administrativo (Dashboard, Hoteles, Habitaciones y Reservas).
+ * Estadia — Módulo administrativo (Dashboard con estadísticas, ocupación, alertas, historial y CRUDs).
  */
 
 function initAdminDashboard() {
@@ -12,6 +12,7 @@ function initAdminDashboard() {
   const elConf = document.getElementById('kpi-confirmadas');
   const elHot = document.getElementById('kpi-hoteles');
   const elHab = document.getElementById('kpi-habitaciones');
+  const elOcup = document.getElementById('kpi-ocupacion');
 
   if (elTotal) elTotal.textContent = reservations.length;
   if (elPend) elPend.textContent = reservations.filter(r => r.estado === 'PENDIENTE').length;
@@ -19,9 +20,116 @@ function initAdminDashboard() {
   if (elHot) elHot.textContent = hotels.filter(h => h.activo).length;
   if (elHab) elHab.textContent = rooms.filter(rm => rm.estado === 'DISPONIBLE').length;
 
+  // Cálculo de ocupación en los próximos 7 días (datos de demostración)
+  const activeRooms = rooms.filter(rm => rm.estado === 'DISPONIBLE');
+  let busySlots = 0;
+  const totalSlots = activeRooms.length * 7;
+  for (const rm of activeRooms) {
+    for (let i = 0; i < 7; i++) {
+      if (isRoomOccupiedOnDate(rm.id, getTodayISO(i))) busySlots++;
+    }
+  }
+  const occPct = totalSlots > 0 ? Math.round((busySlots / totalSlots) * 100) : 0;
+  if (elOcup) elOcup.textContent = `${occPct}%`;
+
+  // 1. Gráficas estadísticas
+  const statsContainer = document.getElementById('admin-stats-chart');
+  if (statsContainer) {
+    const total = Math.max(reservations.length, 1);
+    const statuses = [
+      { label: 'Confirmadas', count: reservations.filter(r => r.estado === 'CONFIRMADA').length, color: 'var(--color-success)' },
+      { label: 'Pendientes', count: reservations.filter(r => r.estado === 'PENDIENTE').length, color: 'var(--color-warning)' },
+      { label: 'Canceladas', count: reservations.filter(r => r.estado === 'CANCELADA').length, color: 'var(--color-danger)' },
+    ];
+    const hotelRows = hotels.map(h => ({
+      label: h.nombre,
+      count: reservations.filter(r => Number(r.hotelId) === Number(h.id)).length,
+      color: 'var(--color-primary)',
+    }));
+
+    statsContainer.innerHTML = `
+      <div class="bar-chart">
+        ${statuses.map(s => `
+          <div class="bar-row">
+            <div class="bar-row-head"><span>${s.label}</span><span>${s.count}</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((s.count / total) * 100)}%; background:${s.color};"></div></div>
+          </div>
+        `).join('')}
+        <hr style="border:none; border-top:1px solid var(--color-border); margin:6px 0;" />
+        ${hotelRows.map(hr => `
+          <div class="bar-row">
+            <div class="bar-row-head"><span>${escapeHtml(hr.label)}</span><span>${hr.count} res.</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((hr.count / total) * 100)}%;"></div></div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  // 2. Centro de alertas administrativas
+  const alertsList = document.getElementById('admin-alerts-list');
+  if (alertsList) {
+    const alerts = [];
+    const pendingRes = reservations.filter(r => r.estado === 'PENDIENTE');
+    if (pendingRes.length > 0) {
+      alerts.push(`Tienes <strong>${pendingRes.length}</strong> reserva(s) pendiente(s) por confirmar.`);
+    }
+    const maintRooms = rooms.filter(r => r.estado !== 'DISPONIBLE');
+    if (maintRooms.length > 0) {
+      alerts.push(`Hay <strong>${maintRooms.length}</strong> habitación(es) en mantenimiento o inactivas.`);
+    }
+    const canceledRes = reservations.filter(r => r.estado === 'CANCELADA');
+    if (canceledRes.length > 0) {
+      alerts.push(`Se registran <strong>${canceledRes.length}</strong> cancelación(es) en el historial.`);
+    }
+    alertsList.innerHTML = alerts.length > 0
+      ? alerts.map(a => `<li class="alert-item">${a}</li>`).join('')
+      : '<li class="alert-item">Sin alertas operativas pendientes.</li>';
+  }
+
+  // 3. Calendario de ocupación (próximos 7 días)
+  const occHead = document.getElementById('admin-occupancy-head');
+  const occBody = document.getElementById('admin-occupancy-tbody');
+  if (occHead && occBody) {
+    const dayCols = [];
+    for (let i = 0; i < 7; i++) {
+      const iso = getTodayISO(i);
+      const label = new Date(`${iso}T00:00:00`).toLocaleDateString('es-CO', { day: '2-digit', month: 'short' });
+      dayCols.push({ iso, label });
+    }
+    occHead.innerHTML = `<tr><th>Habitación</th>${dayCols.map(d => `<th>${d.label}</th>`).join('')}</tr>`;
+    occBody.innerHTML = rooms.map(rm => {
+      const hotel = hotels.find(h => Number(h.id) === Number(rm.hotelId));
+      return `
+        <tr>
+          <td><strong>#${escapeHtml(rm.codigo)}</strong> <small style="color:var(--color-text-muted);">(${escapeHtml(hotel ? hotel.ciudad : '')})</small></td>
+          ${dayCols.map(d => {
+            if (rm.estado !== 'DISPONIBLE') {
+              return `<td class="occupancy-cell-busy">${escapeHtml(rm.estado.slice(0, 5))}</td>`;
+            }
+            const busy = isRoomOccupiedOnDate(rm.id, d.iso);
+            return `<td class="${busy ? 'occupancy-cell-busy' : 'occupancy-cell-free'}">${busy ? 'Ocup.' : 'Libre'}</td>`;
+          }).join('')}
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // 4. Historial de acciones administrativas
+  const auditList = document.getElementById('admin-audit-list');
+  if (auditList) {
+    const logs = getAuditLog();
+    auditList.innerHTML = logs.slice(0, 6).map(item => `
+      <li class="audit-item">
+        <div><strong>${escapeHtml(item.accion)}</strong></div>
+        <small style="color:var(--color-text-muted);">${escapeHtml(item.actor)} &middot; ${escapeHtml(item.fecha)}</small>
+      </li>
+    `).join('');
+  }
+
+  // 5. Reservas recientes
   const tbody = document.getElementById('dashboard-recent-tbody');
   if (!tbody) return;
-
   const recent = reservations.slice(0, 6);
   tbody.innerHTML = recent.map(r => {
     const hotel = hotels.find(h => Number(h.id) === Number(r.hotelId));
@@ -89,6 +197,7 @@ function initAdminHotels() {
         if (item) {
           item.activo = !item.activo;
           saveHotels(list);
+          addAuditLog(`${item.activo ? 'Activó' : 'Desactivó'} hotel ${item.nombre}`);
           render();
         }
       });
@@ -122,15 +231,19 @@ function initAdminHotels() {
     if (idVal) {
       const idx = list.findIndex(h => h.id === Number(idVal));
       if (idx !== -1) list[idx] = { ...list[idx], ...payload };
+      addAuditLog(`Editó hotel ${payload.nombre}`);
     } else {
       list.push({
         id: Date.now(),
         ...payload,
         calificacion: 4.5,
+        lat: 4.65,
+        lng: -74.08,
         servicios: ['Wi-Fi', 'Aire acondicionado'],
         imagen: 'assets/images/hotel-cartagena.jpg',
         activo: true,
       });
+      addAuditLog(`Registró nuevo hotel ${payload.nombre}`);
     }
 
     saveHotels(list);
@@ -209,6 +322,7 @@ function initAdminRooms() {
         if (r) {
           r.estado = states[(states.indexOf(r.estado) + 1) % states.length];
           saveRooms(list);
+          addAuditLog(`Cambió habitación #${r.codigo} a estado ${r.estado}`);
           render();
         }
       });
@@ -241,6 +355,7 @@ function initAdminRooms() {
     if (idVal) {
       const idx = list.findIndex(r => r.id === Number(idVal));
       if (idx !== -1) list[idx] = { ...list[idx], ...payload };
+      addAuditLog(`Editó habitación #${payload.codigo}`);
     } else {
       list.push({
         id: Date.now(),
@@ -249,6 +364,7 @@ function initAdminRooms() {
         imagen: 'assets/images/room-estandar.jpg',
         descripcion: `Habitación ${payload.tipo} con capacidad para ${payload.capacidad} personas.`,
       });
+      addAuditLog(`Registró habitación #${payload.codigo}`);
     }
 
     saveRooms(list);
@@ -314,6 +430,7 @@ function initAdminReservations() {
         if (!item) return;
         item.estado = 'CONFIRMADA';
         saveReservations(all);
+        addAuditLog(`Confirmó reserva ${item.codigo}`);
         if (alertBox) {
           alertBox.className = 'alert alert-success';
           alertBox.textContent = `Reserva ${item.codigo} confirmada.`;
@@ -340,6 +457,7 @@ function initAdminReservations() {
         item.estado = 'CANCELADA';
         item.motivoCancelacion = motivo.trim();
         saveReservations(all);
+        addAuditLog(`Canceló reserva ${item.codigo} (${item.motivoCancelacion})`);
         if (alertBox) {
           alertBox.className = 'alert alert-success';
           alertBox.textContent = `Reserva ${item.codigo} cancelada.`;

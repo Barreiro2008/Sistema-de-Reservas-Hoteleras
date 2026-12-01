@@ -1,6 +1,35 @@
 /**
- * Estadia — Módulo de flujo de reserva y gestión de "Mis reservas".
+ * Estadia — Módulo de flujo de reserva, comprobante con QR demostrativo y "Mis reservas".
  */
+
+function renderReceiptHtml(res, hotel, room) {
+  return `
+    <div class="receipt-card">
+      <div class="receipt-header">
+        <div>
+          <strong style="font-size:1.1rem;">Comprobante de Reserva — Estadia</strong>
+          <div style="font-size:0.84rem; opacity:0.9;">Código: ${escapeHtml(res.codigo)}</div>
+        </div>
+        <span class="badge badge-${res.estado.toLowerCase()}">${escapeHtml(res.estado)}</span>
+      </div>
+      <div class="receipt-body">
+        <div style="display:flex; flex-direction:column; gap:7px; font-size:0.93rem;">
+          <div><strong>Huésped titular:</strong> ${escapeHtml(res.usuarioNombre)}</div>
+          <div><strong>Hotel:</strong> ${escapeHtml(hotel ? `${hotel.nombre} (${hotel.ciudad})` : 'Hotel')}</div>
+          <div><strong>Habitación:</strong> ${escapeHtml(room ? `${room.tipo} · #${room.codigo}` : '')}</div>
+          <div><strong>Check-in:</strong> ${escapeHtml(res.fechaEntrada)} &middot; <strong>Check-out:</strong> ${escapeHtml(res.fechaSalida)}</div>
+          <div><strong>Estadía:</strong> ${res.noches} noche${res.noches === 1 ? '' : 's'} &middot; ${res.huespedes} huésped${res.huespedes === 1 ? '' : 'es'}</div>
+          <div><strong>Total calculado:</strong> <strong style="font-size:1.15rem; color:var(--color-primary);">${formatCOP(res.precioTotal)}</strong></div>
+          ${res.observaciones ? `<div><strong>Observaciones:</strong> ${escapeHtml(res.observaciones)}</div>` : ''}
+        </div>
+        <div class="receipt-qr">
+          ${renderDemoQrSvg(res.codigo)}
+          <div style="font-size:0.75rem; color:var(--color-text-muted); margin-top:4px;">QR demostrativo del código</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
 
 function initReservationPage() {
   const params = new URLSearchParams(window.location.search);
@@ -59,6 +88,8 @@ function initReservationPage() {
 
     if (room) {
       huespedesInput.max = room.capacidad;
+      const calEl = document.getElementById('res-room-calendar');
+      if (calEl) calEl.innerHTML = renderRoomAvailabilityCalendar(room.id);
     }
   }
 
@@ -70,6 +101,7 @@ function initReservationPage() {
     e.preventDefault();
     alertBox.style.display = 'none';
 
+    const hotel = getHotels().find(h => Number(h.id) === Number(hotelSelect.value));
     const room = getRooms().find(r => Number(r.id) === Number(roomSelect.value));
     const entrada = entradaInput.value;
     const salida = salidaInput.value;
@@ -137,9 +169,10 @@ function initReservationPage() {
     document.getElementById('reservation-flow-view').style.display = 'none';
     const confirmView = document.getElementById('reservation-confirm-view');
     confirmView.style.display = 'block';
-    document.getElementById('confirm-code').textContent = newRes.codigo;
-    document.getElementById('confirm-total').textContent = formatCOP(newRes.precioTotal);
-    document.getElementById('confirm-dates').textContent = `${newRes.fechaEntrada} al ${newRes.fechaSalida} (${newRes.noches} noches)`;
+    const receiptSlot = document.getElementById('confirm-receipt-slot');
+    if (receiptSlot) {
+      receiptSlot.innerHTML = renderReceiptHtml(newRes, hotel, room);
+    }
   });
 }
 
@@ -147,6 +180,13 @@ function initMyReservationsPage() {
   const listContainer = document.getElementById('my-reservations-list');
   const filterEstado = document.getElementById('my-res-filter-estado');
   const alertBox = document.getElementById('my-res-alert');
+  const receiptModal = document.getElementById('receipt-modal');
+  const receiptModalBody = document.getElementById('receipt-modal-body');
+
+  document.getElementById('btn-close-receipt-modal')?.addEventListener('click', () => {
+    receiptModal?.classList.remove('open');
+  });
+
   if (!listContainer) return;
 
   function render() {
@@ -206,7 +246,7 @@ function initMyReservationsPage() {
                   <td><span class="badge ${badgeClass}">${escapeHtml(r.estado)}</span></td>
                   <td>
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                      <button type="button" class="btn btn-outline btn-sm" data-action="detail" data-id="${r.id}">Consultar</button>
+                      <button type="button" class="btn btn-outline btn-sm" data-action="receipt" data-id="${r.id}">Comprobante QR</button>
                       ${canCancel ? `<button type="button" class="btn btn-danger btn-sm" data-action="cancel" data-id="${r.id}">Cancelar</button>` : ''}
                     </div>
                   </td>
@@ -225,7 +265,6 @@ function initMyReservationsPage() {
         const target = all.find(r => r.id === id);
         if (!target) return;
 
-        // Regla RN-009: verificación básica de 24h
         const hoursUntilCheckIn = (new Date(`${target.fechaEntrada}T15:00:00`) - new Date()) / (1000 * 60 * 60);
         if (hoursUntilCheckIn < 24) {
           alertBox.className = 'alert alert-error';
@@ -246,12 +285,15 @@ function initMyReservationsPage() {
       });
     });
 
-    listContainer.querySelectorAll('[data-action="detail"]').forEach(btn => {
+    listContainer.querySelectorAll('[data-action="receipt"]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = Number(btn.dataset.id);
         const r = getReservations().find(item => item.id === id);
-        if (!r) return;
-        alert(`Código: ${r.codigo}\nEstado: ${r.estado}\nFechas: ${r.fechaEntrada} al ${r.fechaSalida}\nTotal: ${formatCOP(r.precioTotal)}\nObservaciones: ${r.observaciones || 'Ninguna'}`);
+        if (!r || !receiptModal || !receiptModalBody) return;
+        const hotel = hotels.find(h => Number(h.id) === Number(r.hotelId));
+        const room = rooms.find(rm => Number(rm.id) === Number(r.habitacionId));
+        receiptModalBody.innerHTML = renderReceiptHtml(r, hotel, room);
+        receiptModal.classList.add('open');
       });
     });
   }

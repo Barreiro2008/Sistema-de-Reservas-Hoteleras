@@ -84,3 +84,15 @@
 - **Componentes:** Filtros (`Fecha inicio`, `Fecha fin`, `Hotel` opcional), botón "Generar reporte", tarjetas de resultados (`Reservas confirmadas/completadas`, `Noches reservadas`, `% de ocupación`, `Ingresos estimados`) y tabla desglosada por hotel.
 - **Validaciones:** `Fecha fin >= Fecha inicio`.
 - **Estado vacío:** "No se encontraron reservas confirmadas o completadas en el periodo seleccionado".
+
+---
+
+## 3. Funcionalidades diferenciales incorporadas en el prototipo (`prototipo/`)
+
+1. **Identidad regional colombiana (incluyendo Huila):** El catálogo y la sección de destinos destacados incluyen alojamientos en Cartagena, Medellín, Bogotá, Santa Marta y Neiva/Huila (Desierto de la Tatacoa, Rivera y San Agustín).
+2. **Mapa interactivo (Leaflet + OpenStreetMap):** En `pages/hoteles.html` se muestran marcadores por hotel con ficha emergente (fotografía, tarifa mínima y enlace directo). *Justificación de dependencia externa:* Leaflet (`1.9.4` vía CDN) es software libre, ligero y no requiere claves ni credenciales de pago, con respaldo visual si no hay conexión.
+3. **Calendario de disponibilidad visual:** En `pages/detalle-hotel.html` y `pages/reserva.html` se muestra la disponibilidad de los próximos 14 días por habitación según las reservas activas.
+4. **Favoritos (`localStorage`):** Botón de guardado en tarjetas y filtro "Mostrar solo favoritos" en `pages/hoteles.html`.
+5. **Comparador de hoteles:** Selección de hasta 3 hoteles con tabla comparativa (ubicación, tipo, tarifa mínima, calificación, capacidad máxima y servicios).
+6. **Comprobante con QR demostrativo:** En `pages/reserva.html` y `pages/mis-reservas.html` se genera un comprobante imprimible con un código QR SVG determinista de demostración (no es un mecanismo real de autenticación).
+7. **Mejoras del Panel Administrativo (`pages/admin/dashboard.html`):** Gráficas de distribución por estado y hotel, centro de alertas operativas, calendario de ocupación de 7 días e historial de acciones administrativas.

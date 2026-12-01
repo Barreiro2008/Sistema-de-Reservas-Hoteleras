@@ -1,15 +1,17 @@
 /**
- * Estadia — Módulo principal compartido (datos de demostración, sesión y utilidades).
+ * Estadia — Módulo principal compartido (datos de demostración, sesión, favoritos, QR y utilidades).
  * NOTA: En la Semana 2 y 3, las operaciones sobre localStorage serán reemplazadas
  * por peticiones fetch() hacia la API REST de Spring Boot + PostgreSQL.
  */
 
 const STORAGE_KEYS = {
-  HOTELS: 'estadia_demo_hotels_v1',
-  ROOMS: 'estadia_demo_rooms_v1',
-  RESERVATIONS: 'estadia_demo_reservations_v1',
-  USERS: 'estadia_demo_users_v1',
-  SESSION: 'estadia_demo_session_v1',
+  HOTELS: 'estadia_demo_hotels_v2',
+  ROOMS: 'estadia_demo_rooms_v2',
+  RESERVATIONS: 'estadia_demo_reservations_v2',
+  USERS: 'estadia_demo_users_v2',
+  SESSION: 'estadia_demo_session_v2',
+  FAVORITES: 'estadia_demo_favorites_v2',
+  AUDIT: 'estadia_demo_audit_v2',
 };
 
 const INITIAL_HOTELS = [
@@ -17,12 +19,15 @@ const INITIAL_HOTELS = [
     id: 1,
     nombre: 'Hotel Muralla Real',
     ciudad: 'Cartagena',
+    departamento: 'Bolívar',
     pais: 'Colombia',
     direccion: 'Calle del Arsenal #8-45, Centro Histórico',
     telefono: '+57 605 664 1200',
     email: 'contacto@murallareal.demo',
     tipo: 'Hotel Boutique',
     calificacion: 4.8,
+    lat: 10.4216,
+    lng: -75.5469,
     servicios: ['Wi-Fi', 'Piscina', 'Desayuno incluido', 'Aire acondicionado'],
     imagen: 'assets/images/hotel-cartagena.jpg',
     descripcion: 'Alojamiento colonial renovado a pasos del centro amurallado, con patio interior y piscina en terraza.',
@@ -32,12 +37,15 @@ const INITIAL_HOTELS = [
     id: 2,
     nombre: 'Hotel Mirador del Poblado',
     ciudad: 'Medellín',
+    departamento: 'Antioquia',
     pais: 'Colombia',
     direccion: 'Carrera 43A #11-80, El Poblado',
     telefono: '+57 604 312 4500',
     email: 'reservas@miradorpoblado.demo',
     tipo: 'Hotel Urbano',
     calificacion: 4.7,
+    lat: 6.2088,
+    lng: -75.5658,
     servicios: ['Wi-Fi', 'Gimnasio', 'Parqueadero', 'Desayuno incluido'],
     imagen: 'assets/images/hotel-medellin.jpg',
     descripcion: 'Espacios modernos rodeados de zonas verdes, ideales para viajes de trabajo o descanso en el Valle de Aburrá.',
@@ -47,12 +55,15 @@ const INITIAL_HOTELS = [
     id: 3,
     nombre: 'Hotel Parque 93',
     ciudad: 'Bogotá',
+    departamento: 'Cundinamarca',
     pais: 'Colombia',
     direccion: 'Calle 93B #13-22, Chapinero',
     telefono: '+57 601 620 8890',
     email: 'info@hotelparque93.demo',
     tipo: 'Hotel Ejecutivo',
     calificacion: 4.6,
+    lat: 4.6767,
+    lng: -74.0483,
     servicios: ['Wi-Fi', 'Restaurante', 'Parqueadero', 'Sala de reuniones'],
     imagen: 'assets/images/hotel-bogota.jpg',
     descripcion: 'Ubicación estratégica frente a zona gastronómica y empresarial, con habitaciones insonorizadas.',
@@ -62,15 +73,36 @@ const INITIAL_HOTELS = [
     id: 4,
     nombre: 'Posada Bahía Serena',
     ciudad: 'Santa Marta',
+    departamento: 'Magdalena',
     pais: 'Colombia',
     direccion: 'Carrera 2 #18-10, Rodadero Sur',
     telefono: '+57 605 422 7710',
     email: 'hola@bahiaserena.demo',
     tipo: 'Resort Frente al Mar',
     calificacion: 4.5,
+    lat: 11.2022,
+    lng: -74.2266,
     servicios: ['Wi-Fi', 'Piscina', 'Acceso a playa', 'Aire acondicionado'],
     imagen: 'assets/images/hotel-santamarta.jpg',
     descripcion: 'Ambiente tranquilo frente al mar Caribe con piscina al aire libre y habitaciones familiares.',
+    activo: true,
+  },
+  {
+    id: 5,
+    nombre: 'Ecohotel Senderos del Magdalena',
+    ciudad: 'Neiva',
+    departamento: 'Huila',
+    pais: 'Colombia',
+    direccion: 'Km 4 vía Rivera — Acceso Desierto de la Tatacoa',
+    telefono: '+57 608 871 3340',
+    email: 'reservas@senderosdelhuila.demo',
+    tipo: 'Hotel Campestre',
+    calificacion: 4.8,
+    lat: 2.9273,
+    lng: -75.2819,
+    servicios: ['Wi-Fi', 'Piscina', 'Desayuno incluido', 'Parqueadero', 'Aire acondicionado'],
+    imagen: 'assets/images/hero-hotel.jpg',
+    descripcion: 'Punto de partida ideal para explorar el Desierto de la Tatacoa, las termales de Rivera y San Agustín.',
     activo: true,
   },
 ];
@@ -83,6 +115,7 @@ const INITIAL_ROOMS = [
   { id: 301, hotelId: 3, codigo: '405', tipo: 'Estándar', capacidad: 2, camas: 1, precio: 210000, estado: 'DISPONIBLE', servicios: ['Wi-Fi', 'Calefacción', 'Caja fuerte'], imagen: 'assets/images/room-estandar.jpg', descripcion: 'Habitación tranquila orientada al patio interior.' },
   { id: 302, hotelId: 3, codigo: '410', tipo: 'Doble', capacidad: 4, camas: 2, precio: 310000, estado: 'MANTENIMIENTO', servicios: ['Wi-Fi', 'TV', 'Escritorio'], imagen: 'assets/images/room-doble.jpg', descripcion: 'Habitación doble en mantenimiento preventivo.' },
   { id: 401, hotelId: 4, codigo: '108', tipo: 'Familiar', capacidad: 5, camas: 3, precio: 350000, estado: 'DISPONIBLE', servicios: ['Wi-Fi', 'Aire acondicionado', 'Terraza'], imagen: 'assets/images/room-doble.jpg', descripcion: 'Habitación familiar cerca de la piscina y salida a la playa.' },
+  { id: 501, hotelId: 5, codigo: 'C-01', tipo: 'Suite', capacidad: 3, camas: 2, precio: 290000, estado: 'DISPONIBLE', servicios: ['Wi-Fi', 'Aire acondicionado', 'Terraza'], imagen: 'assets/images/room-suite.jpg', descripcion: 'Cabaña privada rodeada de naturaleza, ideal para rutas por el Huila.' },
 ];
 
 const INITIAL_USERS = [
@@ -105,8 +138,8 @@ function createInitialReservations() {
       usuarioNombre: 'Juan Manuel Barreiro',
       hotelId: 1,
       habitacionId: 101,
-      fechaEntrada: getTodayISO(5),
-      fechaSalida: getTodayISO(8),
+      fechaEntrada: getTodayISO(2),
+      fechaSalida: getTodayISO(5),
       huespedes: 2,
       noches: 3,
       precioTotal: 720000,
@@ -122,8 +155,8 @@ function createInitialReservations() {
       usuarioNombre: 'Juan Manuel Barreiro',
       hotelId: 2,
       habitacionId: 201,
-      fechaEntrada: getTodayISO(12),
-      fechaSalida: getTodayISO(14),
+      fechaEntrada: getTodayISO(7),
+      fechaSalida: getTodayISO(9),
       huespedes: 2,
       noches: 2,
       precioTotal: 520000,
@@ -132,6 +165,30 @@ function createInitialReservations() {
       motivoCancelacion: '',
       creadoEn: new Date().toISOString(),
     },
+    {
+      id: 3,
+      codigo: 'RES-20261130-1003',
+      usuarioEmail: 'cliente@estadia.demo',
+      usuarioNombre: 'Juan Manuel Barreiro',
+      hotelId: 5,
+      habitacionId: 501,
+      fechaEntrada: getTodayISO(10),
+      fechaSalida: getTodayISO(13),
+      huespedes: 2,
+      noches: 3,
+      precioTotal: 870000,
+      estado: 'CONFIRMADA',
+      observaciones: 'Tour nocturno al Desierto de la Tatacoa.',
+      motivoCancelacion: '',
+      creadoEn: new Date().toISOString(),
+    },
+  ];
+}
+
+function createInitialAuditLog() {
+  return [
+    { id: 1, actor: 'admin@estadia.demo', accion: 'Confirmó reserva RES-20261130-1001', fecha: new Date().toLocaleString('es-CO') },
+    { id: 2, actor: 'admin@estadia.demo', accion: 'Registró Ecohotel Senderos del Magdalena (Huila)', fecha: new Date().toLocaleString('es-CO') },
   ];
 }
 
@@ -147,6 +204,12 @@ function seedDemoData() {
   }
   if (!localStorage.getItem(STORAGE_KEYS.RESERVATIONS)) {
     localStorage.setItem(STORAGE_KEYS.RESERVATIONS, JSON.stringify(createInitialReservations()));
+  }
+  if (!localStorage.getItem(STORAGE_KEYS.FAVORITES)) {
+    localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify([1, 5]));
+  }
+  if (!localStorage.getItem(STORAGE_KEYS.AUDIT)) {
+    localStorage.setItem(STORAGE_KEYS.AUDIT, JSON.stringify(createInitialAuditLog()));
   }
 }
 
@@ -198,6 +261,41 @@ function clearSession() {
   localStorage.removeItem(STORAGE_KEYS.SESSION);
 }
 
+function getFavorites() {
+  seedDemoData();
+  return JSON.parse(localStorage.getItem(STORAGE_KEYS.FAVORITES) || '[]');
+}
+
+function isFavorite(hotelId) {
+  return getFavorites().includes(Number(hotelId));
+}
+
+function toggleFavorite(hotelId) {
+  const id = Number(hotelId);
+  const favs = getFavorites();
+  const next = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
+  localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify(next));
+  return next.includes(id);
+}
+
+function getAuditLog() {
+  seedDemoData();
+  return JSON.parse(localStorage.getItem(STORAGE_KEYS.AUDIT) || '[]');
+}
+
+function addAuditLog(accion) {
+  const session = getSession();
+  const actor = session ? session.email : 'admin@estadia.demo';
+  const list = getAuditLog();
+  list.unshift({
+    id: Date.now(),
+    actor,
+    accion,
+    fecha: new Date().toLocaleString('es-CO'),
+  });
+  localStorage.setItem(STORAGE_KEYS.AUDIT, JSON.stringify(list.slice(0, 20)));
+}
+
 function formatCOP(value) {
   return new Intl.NumberFormat('es-CO', {
     style: 'currency',
@@ -228,10 +326,25 @@ function hasDateOverlap(habitacionId, fechaEntrada, fechaSalida, excludeId = nul
   });
 }
 
+function isRoomOccupiedOnDate(habitacionId, dateISO) {
+  const reservations = getReservations();
+  return reservations.some(r => {
+    if (Number(r.habitacionId) !== Number(habitacionId)) return false;
+    if (r.estado !== 'PENDIENTE' && r.estado !== 'CONFIRMADA') return false;
+    return dateISO >= r.fechaEntrada && dateISO < r.fechaSalida;
+  });
+}
+
 function getHotelMinPrice(hotelId) {
   const rooms = getRooms().filter(r => Number(r.hotelId) === Number(hotelId) && r.estado === 'DISPONIBLE');
   if (rooms.length === 0) return null;
   return Math.min(...rooms.map(r => r.precio));
+}
+
+function getHotelMaxCapacity(hotelId) {
+  const rooms = getRooms().filter(r => Number(r.hotelId) === Number(hotelId) && r.estado === 'DISPONIBLE');
+  if (rooms.length === 0) return 0;
+  return Math.max(...rooms.map(r => r.capacidad));
 }
 
 function resolveAssetPath(assetRelPath, basePath = '') {
@@ -244,6 +357,77 @@ function escapeHtml(text) {
   const div = document.createElement('div');
   div.textContent = text == null ? '' : String(text);
   return div.innerHTML;
+}
+
+/**
+ * Genera un SVG determinista con estética de código QR para el comprobante demostrativo.
+ * NOTA: Representación visual demostrativa del código de reserva; no es un mecanismo de autenticación.
+ */
+function renderDemoQrSvg(codeText) {
+  const size = 21;
+  const cells = [];
+  let hash = 2166136261;
+  for (let i = 0; i < codeText.length; i++) {
+    hash ^= codeText.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+
+  function isFinder(r, c) {
+    const inTopLeft = r < 7 && c < 7;
+    const inTopRight = r < 7 && c >= size - 7;
+    const inBottomLeft = r >= size - 7 && c < 7;
+    if (!inTopLeft && !inTopRight && !inBottomLeft) return null;
+    const lr = r >= size - 7 ? r - (size - 7) : r;
+    const lc = c >= size - 7 ? c - (size - 7) : c;
+    if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
+    if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return true;
+    return false;
+  }
+
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const finder = isFinder(r, c);
+      let dark = finder;
+      if (dark === null) {
+        const bit = ((hash >>> ((r * size + c) % 24)) ^ (r * 7 + c * 13)) & 1;
+        dark = bit === 1;
+      }
+      if (dark) {
+        cells.push(`<rect x="${c}" y="${r}" width="1" height="1" fill="#0f172a" />`);
+      }
+    }
+  }
+
+  return `<svg viewBox="0 0 ${size} ${size}" width="132" height="132" role="img" aria-label="Código QR demostrativo para ${escapeHtml(codeText)}" style="background:#fff; padding:8px; border:1px solid var(--color-border); border-radius:6px;">${cells.join('')}</svg>`;
+}
+
+/**
+ * Renderiza un calendario visual de próximos 14 días para una habitación.
+ */
+function renderRoomAvailabilityCalendar(roomId) {
+  const days = [];
+  for (let i = 0; i < 14; i++) {
+    const iso = getTodayISO(i);
+    const d = new Date(`${iso}T00:00:00`);
+    const label = d.toLocaleDateString('es-CO', { day: '2-digit', month: 'short' });
+    const occupied = isRoomOccupiedOnDate(roomId, iso);
+    days.push(`
+      <div class="cal-day ${occupied ? 'occupied' : 'available'}" title="${iso}: ${occupied ? 'Ocupada' : 'Disponible'}">
+        <span>${label}</span>
+        <small>${occupied ? 'Ocup.' : 'Libre'}</small>
+      </div>
+    `);
+  }
+  return `
+    <div class="cal-wrap">
+      <div class="cal-legend">
+        <span><strong>Disponibilidad próximos 14 días:</strong></span>
+        <span class="cal-dot available"></span> Disponible
+        <span class="cal-dot occupied"></span> Ocupada
+      </div>
+      <div class="cal-grid">${days.join('')}</div>
+    </div>
+  `;
 }
 
 /**
