@@ -10,7 +10,7 @@ Proyecto formativo SENA (ADSO) — Diseño, planificación y desarrollo de un Si
 
 - `docs/` — Documentación completa de ingeniería de software ([Índice](docs/README.md)) y documento consolidado [SRS_Sistema_de_Reservas_Hoteleras.pdf](docs/SRS_Sistema_de_Reservas_Hoteleras.pdf).
   - `docs/01_analisis/` — Planteamiento del problema, justificación, objetivos, alcance y actores.
-  - `docs/02_requisitos/` — 36 requisitos funcionales, 18 no funcionales, 16 reglas de negocio y 28 historias de usuario.
+  - `docs/02_requisitos/` — 40 requisitos funcionales (MVP) + 6 futuros, 18 no funcionales, 18 reglas de negocio y 30 historias de usuario (MVP).
   - `docs/03_planificacion/` — Product Goal, Product Backlog, Sprint Backlogs, cronograma y criterios Scrum.
   - `docs/04_arquitectura/` — Arquitectura modular, diagramas, contratos REST y ADRs.
   - `docs/05_base_datos/` — Modelo Entidad-Relación y diccionario de datos en PostgreSQL.

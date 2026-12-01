@@ -1,17 +1,15 @@
 /**
- * Estadia — Módulo principal compartido (datos de demostración, sesión, favoritos, QR y utilidades).
+ * Estadia — Módulo principal compartido (datos de demostración, sesión, calendario y utilidades MVP).
  * NOTA: En la Semana 2 y 3, las operaciones sobre localStorage serán reemplazadas
  * por peticiones fetch() hacia la API REST de Spring Boot + PostgreSQL.
  */
 
 const STORAGE_KEYS = {
-  HOTELS: 'estadia_demo_hotels_v2',
-  ROOMS: 'estadia_demo_rooms_v2',
-  RESERVATIONS: 'estadia_demo_reservations_v2',
-  USERS: 'estadia_demo_users_v2',
-  SESSION: 'estadia_demo_session_v2',
-  FAVORITES: 'estadia_demo_favorites_v2',
-  AUDIT: 'estadia_demo_audit_v2',
+  HOTELS: 'estadia_demo_hotels_mvp_v1',
+  ROOMS: 'estadia_demo_rooms_mvp_v1',
+  RESERVATIONS: 'estadia_demo_reservations_mvp_v1',
+  USERS: 'estadia_demo_users_mvp_v1',
+  SESSION: 'estadia_demo_session_mvp_v1',
 };
 
 const INITIAL_HOTELS = [
@@ -26,8 +24,6 @@ const INITIAL_HOTELS = [
     email: 'contacto@murallareal.demo',
     tipo: 'Hotel Boutique',
     calificacion: 4.8,
-    lat: 10.4216,
-    lng: -75.5469,
     servicios: ['Wi-Fi', 'Piscina', 'Desayuno incluido', 'Aire acondicionado'],
     imagen: 'assets/images/hotel-cartagena.jpg',
     descripcion: 'Alojamiento colonial renovado a pasos del centro amurallado, con patio interior y piscina en terraza.',
@@ -44,8 +40,6 @@ const INITIAL_HOTELS = [
     email: 'reservas@miradorpoblado.demo',
     tipo: 'Hotel Urbano',
     calificacion: 4.7,
-    lat: 6.2088,
-    lng: -75.5658,
     servicios: ['Wi-Fi', 'Gimnasio', 'Parqueadero', 'Desayuno incluido'],
     imagen: 'assets/images/hotel-medellin.jpg',
     descripcion: 'Espacios modernos rodeados de zonas verdes, ideales para viajes de trabajo o descanso en el Valle de Aburrá.',
@@ -62,8 +56,6 @@ const INITIAL_HOTELS = [
     email: 'info@hotelparque93.demo',
     tipo: 'Hotel Ejecutivo',
     calificacion: 4.6,
-    lat: 4.6767,
-    lng: -74.0483,
     servicios: ['Wi-Fi', 'Restaurante', 'Parqueadero', 'Sala de reuniones'],
     imagen: 'assets/images/hotel-bogota.jpg',
     descripcion: 'Ubicación estratégica frente a zona gastronómica y empresarial, con habitaciones insonorizadas.',
@@ -80,8 +72,6 @@ const INITIAL_HOTELS = [
     email: 'hola@bahiaserena.demo',
     tipo: 'Resort Frente al Mar',
     calificacion: 4.5,
-    lat: 11.2022,
-    lng: -74.2266,
     servicios: ['Wi-Fi', 'Piscina', 'Acceso a playa', 'Aire acondicionado'],
     imagen: 'assets/images/hotel-santamarta.jpg',
     descripcion: 'Ambiente tranquilo frente al mar Caribe con piscina al aire libre y habitaciones familiares.',
@@ -98,8 +88,6 @@ const INITIAL_HOTELS = [
     email: 'reservas@senderosdelhuila.demo',
     tipo: 'Hotel Campestre',
     calificacion: 4.8,
-    lat: 2.9273,
-    lng: -75.2819,
     servicios: ['Wi-Fi', 'Piscina', 'Desayuno incluido', 'Parqueadero', 'Aire acondicionado'],
     imagen: 'assets/images/hero-hotel.jpg',
     descripcion: 'Punto de partida ideal para explorar el Desierto de la Tatacoa, las termales de Rivera y San Agustín.',
@@ -185,13 +173,6 @@ function createInitialReservations() {
   ];
 }
 
-function createInitialAuditLog() {
-  return [
-    { id: 1, actor: 'admin@estadia.demo', accion: 'Confirmó reserva RES-20261130-1001', fecha: new Date().toLocaleString('es-CO') },
-    { id: 2, actor: 'admin@estadia.demo', accion: 'Registró Ecohotel Senderos del Magdalena (Huila)', fecha: new Date().toLocaleString('es-CO') },
-  ];
-}
-
 function seedDemoData() {
   if (!localStorage.getItem(STORAGE_KEYS.HOTELS)) {
     localStorage.setItem(STORAGE_KEYS.HOTELS, JSON.stringify(INITIAL_HOTELS));
@@ -204,12 +185,6 @@ function seedDemoData() {
   }
   if (!localStorage.getItem(STORAGE_KEYS.RESERVATIONS)) {
     localStorage.setItem(STORAGE_KEYS.RESERVATIONS, JSON.stringify(createInitialReservations()));
-  }
-  if (!localStorage.getItem(STORAGE_KEYS.FAVORITES)) {
-    localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify([1, 5]));
-  }
-  if (!localStorage.getItem(STORAGE_KEYS.AUDIT)) {
-    localStorage.setItem(STORAGE_KEYS.AUDIT, JSON.stringify(createInitialAuditLog()));
   }
 }
 
@@ -261,41 +236,6 @@ function clearSession() {
   localStorage.removeItem(STORAGE_KEYS.SESSION);
 }
 
-function getFavorites() {
-  seedDemoData();
-  return JSON.parse(localStorage.getItem(STORAGE_KEYS.FAVORITES) || '[]');
-}
-
-function isFavorite(hotelId) {
-  return getFavorites().includes(Number(hotelId));
-}
-
-function toggleFavorite(hotelId) {
-  const id = Number(hotelId);
-  const favs = getFavorites();
-  const next = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
-  localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify(next));
-  return next.includes(id);
-}
-
-function getAuditLog() {
-  seedDemoData();
-  return JSON.parse(localStorage.getItem(STORAGE_KEYS.AUDIT) || '[]');
-}
-
-function addAuditLog(accion) {
-  const session = getSession();
-  const actor = session ? session.email : 'admin@estadia.demo';
-  const list = getAuditLog();
-  list.unshift({
-    id: Date.now(),
-    actor,
-    accion,
-    fecha: new Date().toLocaleString('es-CO'),
-  });
-  localStorage.setItem(STORAGE_KEYS.AUDIT, JSON.stringify(list.slice(0, 20)));
-}
-
 function formatCOP(value) {
   return new Intl.NumberFormat('es-CO', {
     style: 'currency',
@@ -341,12 +281,6 @@ function getHotelMinPrice(hotelId) {
   return Math.min(...rooms.map(r => r.precio));
 }
 
-function getHotelMaxCapacity(hotelId) {
-  const rooms = getRooms().filter(r => Number(r.hotelId) === Number(hotelId) && r.estado === 'DISPONIBLE');
-  if (rooms.length === 0) return 0;
-  return Math.max(...rooms.map(r => r.capacidad));
-}
-
 function resolveAssetPath(assetRelPath, basePath = '') {
   if (!assetRelPath) return `${basePath}assets/images/hotel-cartagena.jpg`;
   if (assetRelPath.startsWith('http://') || assetRelPath.startsWith('https://')) return assetRelPath;
@@ -360,49 +294,7 @@ function escapeHtml(text) {
 }
 
 /**
- * Genera un SVG determinista con estética de código QR para el comprobante demostrativo.
- * NOTA: Representación visual demostrativa del código de reserva; no es un mecanismo de autenticación.
- */
-function renderDemoQrSvg(codeText) {
-  const size = 21;
-  const cells = [];
-  let hash = 2166136261;
-  for (let i = 0; i < codeText.length; i++) {
-    hash ^= codeText.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-
-  function isFinder(r, c) {
-    const inTopLeft = r < 7 && c < 7;
-    const inTopRight = r < 7 && c >= size - 7;
-    const inBottomLeft = r >= size - 7 && c < 7;
-    if (!inTopLeft && !inTopRight && !inBottomLeft) return null;
-    const lr = r >= size - 7 ? r - (size - 7) : r;
-    const lc = c >= size - 7 ? c - (size - 7) : c;
-    if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
-    if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return true;
-    return false;
-  }
-
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      const finder = isFinder(r, c);
-      let dark = finder;
-      if (dark === null) {
-        const bit = ((hash >>> ((r * size + c) % 24)) ^ (r * 7 + c * 13)) & 1;
-        dark = bit === 1;
-      }
-      if (dark) {
-        cells.push(`<rect x="${c}" y="${r}" width="1" height="1" fill="#0f172a" />`);
-      }
-    }
-  }
-
-  return `<svg viewBox="0 0 ${size} ${size}" width="132" height="132" role="img" aria-label="Código QR demostrativo para ${escapeHtml(codeText)}" style="background:#fff; padding:8px; border:1px solid var(--color-border); border-radius:6px;">${cells.join('')}</svg>`;
-}
-
-/**
- * Renderiza un calendario visual de próximos 14 días para una habitación.
+ * MVP (RF-037): Renderiza un calendario visual de próximos 14 días para una habitación.
  */
 function renderRoomAvailabilityCalendar(roomId) {
   const days = [];

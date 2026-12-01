@@ -73,20 +73,16 @@
         </div>
       </section>
 
-      <section class="admin-grid-2" aria-label="Estadísticas y alertas">
+      <section style="margin-bottom:24px;" aria-label="Indicadores estadísticos básicos">
         <div class="card card-body">
-          <h2 style="margin-top:0; font-size:1.1rem;">Estadísticas de reservas (Demo)</h2>
+          <h2 style="margin-top:0; font-size:1.1rem;">Indicadores estadísticos básicos (Datos de demostración)</h2>
           <div id="admin-stats-chart"></div>
-        </div>
-        <div class="card card-body">
-          <h2 style="margin-top:0; font-size:1.1rem;">Centro de alertas operativas</h2>
-          <ul id="admin-alerts-list" class="alert-list"></ul>
         </div>
       </section>
 
       <section style="margin-bottom:24px;" aria-label="Calendario de ocupación">
         <div class="section-header">
-          <h2 class="section-title" style="font-size:1.15rem;">Calendario de ocupación (próximos 7 días)</h2>
+          <h2 class="section-title" style="font-size:1.15rem;">Calendario básico de ocupación (próximos 7 días)</h2>
         </div>
         <div class="table-responsive">
           <table>
@@ -96,32 +92,25 @@
         </div>
       </section>
 
-      <section class="admin-grid-2" aria-label="Reservas recientes e historial">
-        <div>
-          <div class="section-header">
-            <h2 class="section-title" style="font-size:1.15rem;">Reservas recientes</h2>
-            <a href="reservas.html" class="btn btn-outline btn-sm">Ver todas</a>
-          </div>
-          <div class="table-responsive">
-            <table>
-              <thead>
-                <tr>
-                  <th>Código</th>
-                  <th>Cliente</th>
-                  <th>Hotel y hab.</th>
-                  <th>Fechas</th>
-                  <th>Total</th>
-                  <th>Estado</th>
-                </tr>
-              </thead>
-              <tbody id="dashboard-recent-tbody"></tbody>
-            </table>
-          </div>
+      <section aria-label="Reservas recientes">
+        <div class="section-header">
+          <h2 class="section-title" style="font-size:1.15rem;">Reservas recientes</h2>
+          <a href="reservas.html" class="btn btn-outline btn-sm">Ver todas</a>
         </div>
-
-        <div class="card card-body">
-          <h2 style="margin-top:0; font-size:1.15rem;">Historial de acciones administrativas</h2>
-          <ul id="admin-audit-list" class="audit-list"></ul>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Cliente</th>
+                <th>Hotel y hab.</th>
+                <th>Fechas</th>
+                <th>Total</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-recent-tbody"></tbody>
+          </table>
         </div>
       </section>
     </main>

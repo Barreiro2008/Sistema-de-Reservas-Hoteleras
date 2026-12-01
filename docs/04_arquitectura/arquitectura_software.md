@@ -69,3 +69,11 @@ com.hotel.reservas
 - **SOLID & Alta cohesión / Bajo acoplamiento:** cada servicio atiende un agregado claro (`HotelService`, `ReservaService`) comunicándose por interfaces.
 - **DRY & KISS:** validaciones y manejo de errores centralizados en `GlobalExceptionHandler` y `Bean Validation`, sin sobreingeniería.
 - **Seguridad desde el diseño:** DTOs separados para nunca filtrar `passwordHash`, contraseñas cifradas con BCrypt y rutas protegidas por defecto.
+
+## 7. Impacto de las funcionalidades diferenciales del MVP en la arquitectura
+
+Las cuatro funcionalidades incorporadas al MVP (**calendario de disponibilidad**, **comprobante imprimible**, **calendario básico de ocupación** e **indicadores estadísticos básicos**) **no modifican el estilo arquitectónico ni introducen nuevas capas o dependencias externas**:
+- El calendario de disponibilidad y el calendario de ocupación consultan directamente los rangos de fechas en `ReservaRepository`.
+- El comprobante imprimible reutiliza el contrato `ReservaResponse` devuelto por `ReservaController`.
+- Los indicadores básicos reutilizan `ReporteService` y `AdminController`.
+- Las funcionalidades clasificadas como **Versión futura** (mapa con coordenadas, favoritos, comparador, QR de validación, alertas avanzadas y auditoría detallada) quedan fuera del alcance actual para mantener el principio KISS y la viabilidad en 4 semanas.

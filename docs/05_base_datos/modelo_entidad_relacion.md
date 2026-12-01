@@ -162,3 +162,12 @@ Para cumplir estrictamente `RN-001` y `RNF-011` incluso bajo peticiones simultá
 - `idx_reservas_habitacion_fechas` sobre `(habitacion_id, fecha_entrada, fecha_salida)` donde `estado IN ('PENDIENTE', 'CONFIRMADA')` (índice parcial).
 - `idx_reservas_usuario_estado` sobre `(usuario_id, estado)` para "Mis reservas" (`RF-025`).
 - `idx_notificaciones_usuario_leida` sobre `(usuario_id, leida, creado_en DESC)`.
+
+## 7. Alcance de base de datos: MVP vs. Versión Futura
+
+Las **7 tablas actuales** (`roles`, `usuarios`, `hoteles`, `tipos_habitacion`, `habitaciones`, `reservas`, `notificaciones`) cubren el **100 % del MVP**, incluyendo el calendario de disponibilidad (`RF-037`), comprobante imprimible (`RF-038`), calendario de ocupación (`RF-039`) e indicadores básicos (`RF-040`).
+
+Para **Versión Futura (Post-MVP)** quedarían reservadas únicamente las siguientes extensiones (no incluidas en el modelo actual):
+- Columnas `latitud` y `longitud` en `hoteles` (para mapa interactivo `RF-FUT-01`).
+- Tabla `favoritos` (`usuario_id`, `hotel_id`) (para lista de favoritos `RF-FUT-02`).
+- Tabla `auditoria_acciones` (para historial detallado de auditoría `RF-FUT-06`).

@@ -32,10 +32,12 @@ Esta matriz relaciona cada **Épica**, **Historia de Usuario (`HU`)**, **Requisi
 | **EP-07** | HU-026 | RF-033 | — | CU-15 | `reservas`, `hoteles`, `habitaciones` | **CP-29:** Reporte calcula ocupación e ingresos estimados sobre `CONFIRMADA` y `COMPLETADA`. |
 | **EP-08** | HU-027 | RF-034, RF-035 | RN-011 | CU-09 | `notificaciones` | **CP-30:** Cliente consulta sus notificaciones y marca como leídas. |
 | **EP-08** | HU-028 | RF-036 | RN-011 | CU-09 | `notificaciones`, `reservas` | **CP-31:** Recordatorio único generado para reservas `CONFIRMADA` dentro de 48 h previas al check-in. |
+| **EP-04 / EP-05** | HU-029 | RF-037, RF-038 | RN-001, RN-017 | CU-04, CU-05 | `habitaciones`, `reservas` | **CP-32:** Calendario de 14 días marca ocupados correctamente y comprobante imprimible refleja datos exactos de la reserva. |
+| **EP-07** | HU-030 | RF-039, RF-040 | RN-018 | CU-15 | `habitaciones`, `reservas`, `hoteles` | **CP-33:** Dashboard muestra porcentajes por estado/hotel y matriz de ocupación de 7 días sobre habitaciones `DISPONIBLE`. |
 
 ## Verificación de completitud e integridad
 
-- **Requisitos funcionales:** 36/36 (`RF-001` a `RF-036`) trazados a historias de usuario y casos de uso.
+- **Requisitos funcionales (MVP):** 40/40 (`RF-001` a `RF-040`) trazados a historias de usuario y casos de uso (+ 6 de Versión futura `RF-FUT-01` a `RF-FUT-06`).
 - **Requisitos no funcionales:** 18/18 (`RNF-001` a `RNF-018`) vinculados en `atributos_calidad.md`.
-- **Reglas de negocio:** 16/16 (`RN-001` a `RN-016`) reflejadas en requisitos, modelo ER y diagramas UML.
-- **Historias de usuario:** 28/28 (`HU-001` a `HU-028`) cubiertas en las 8 épicas (`EP-01` a `EP-08`) y en el Product Backlog.
+- **Reglas de negocio:** 18/18 (`RN-001` a `RN-018`) reflejadas en requisitos, modelo ER y diagramas UML.
+- **Historias de usuario (MVP):** 30/30 (`HU-001` a `HU-030`) cubiertas en las 8 épicas (`EP-01` a `EP-08`) y en el Product Backlog.

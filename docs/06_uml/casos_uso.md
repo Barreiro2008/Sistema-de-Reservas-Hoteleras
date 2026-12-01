@@ -7,8 +7,8 @@
 | **CU-01** | Registrarse como cliente | Visitante | RF-001 |
 | **CU-02** | Iniciar y cerrar sesión | Visitante / Cliente / Admin | RF-002, RF-003 |
 | **CU-03** | Consultar y editar perfil | Cliente / Admin | RF-004, RF-005 |
-| **CU-04** | Buscar hoteles y habitaciones disponibles | Visitante / Cliente | RF-011, RF-016, RF-017, RF-018, RF-019, RF-020 |
-| **CU-05** | Crear reserva hotelera | Cliente | RF-021, RF-022, RF-023, RF-024 |
+| **CU-04** | Buscar hoteles y habitaciones disponibles (incluye calendario 14 días) | Visitante / Cliente | RF-011, RF-016, RF-017, RF-018, RF-019, RF-020, RF-037 |
+| **CU-05** | Crear reserva hotelera y generar comprobante | Cliente | RF-021, RF-022, RF-023, RF-024, RF-038 |
 | **CU-06** | Consultar historial de reservas propias | Cliente | RF-025 |
 | **CU-07** | Modificar reserva pendiente | Cliente | RF-026 |
 | **CU-08** | Cancelar reserva propia | Cliente | RF-027 |
@@ -18,7 +18,7 @@
 | **CU-12** | Gestionar habitaciones y tipos | Administrador | RF-012, RF-013, RF-014, RF-015 |
 | **CU-13** | Consultar y filtrar reservas globales | Administrador | RF-028, RF-029 |
 | **CU-14** | Confirmar o cancelar reservas | Administrador | RF-030, RF-031 |
-| **CU-15** | Visualizar panel administrativo y reportes | Administrador | RF-032, RF-033 |
+| **CU-15** | Visualizar panel administrativo, calendario de ocupación y reportes | Administrador | RF-032, RF-033, RF-039, RF-040 |
 
 ## 2. Diagrama A — Casos de Uso: Visitante y Cliente
 

@@ -616,3 +616,57 @@ Este documento recoge las **28 historias de usuario** (`HU-001` a `HU-028`) del 
   - **Given** una reserva `CONFIRMADA` con entrada dentro de 24 horas, **When** el cliente consulta sus notificaciones, **Then** visualiza un único recordatorio con el código de reserva y hotel.
 - **Dependencias:** HU-023, HU-027.
 - **Requisitos funcionales relacionados:** RF-036.
+
+### HU-029: Visualización de calendario de disponibilidad y comprobante de reserva
+- **ID:** HU-029
+- **Nombre:** Visualización de calendario de disponibilidad y comprobante de reserva
+- **Épica:** EP-04: Búsqueda y consulta / EP-05: Gestión de reservas
+- **Actor:** Visitante / Cliente
+- **Descripción:** Como cliente, quiero visualizar un calendario de días disponibles/ocupados por habitación y obtener un comprobante claro e imprimible al confirmar mi reserva, para elegir fechas sin errores y conservar respaldo de mi solicitud.
+- **Prioridad MoSCoW:** Must (MVP)
+- **Story Points:** 3
+- **Precondiciones:** La habitación existe y está en estado `DISPONIBLE`.
+- **Flujo principal:**
+  1. El usuario consulta el detalle de un hotel o el formulario de reserva.
+  2. El sistema muestra un calendario visual de los próximos 14 días marcando días libres y ocupados.
+  3. Al crear la reserva, el sistema genera el comprobante con código único, hotel, habitación, fechas, huéspedes y total, con opción de impresión.
+- **Flujos alternativos:**
+  - *2a. Todos los días ocupados:* El calendario muestra todos los bloques marcados como ocupados.
+- **Criterios de aceptación:**
+  - **Given** una habitación con una reserva `CONFIRMADA` del día 3 al 5, **When** el cliente consulta el calendario, **Then** los días 3 y 4 aparecen marcados como ocupados y los demás como libres.
+  - **Given** una reserva recién creada, **When** el sistema muestra la confirmación, **Then** presenta el comprobante completo e imprimible sin requerir QR de validación real.
+- **Dependencias:** HU-014, HU-017.
+- **Requisitos funcionales relacionados:** RF-037, RF-038.
+
+### HU-030: Calendario básico de ocupación e indicadores en panel administrativo
+- **ID:** HU-030
+- **Nombre:** Calendario básico de ocupación e indicadores en panel administrativo
+- **Épica:** EP-07: Panel administrativo y reportes
+- **Actor:** Administrador
+- **Descripción:** Como administrador, quiero visualizar un calendario básico de ocupación de 7 días por habitación e indicadores estadísticos por estado y hotel, para supervisar rápidamente la demanda operativa.
+- **Prioridad MoSCoW:** Should (MVP)
+- **Story Points:** 2
+- **Precondiciones:** El usuario está autenticado con rol `ADMIN`.
+- **Flujo principal:**
+  1. El administrador ingresa al panel administrativo.
+  2. El sistema muestra la distribución de reservas por estado, por hotel y el porcentaje de ocupación próximo.
+  3. Muestra la matriz de habitaciones vs. los próximos 7 días (`Libre` / `Ocup.`).
+- **Flujos alternativos:**
+  - *2a. Sin reservas registradas:* Los indicadores muestran `0` y todas las habitaciones disponibles aparecen como `Libre`.
+- **Criterios de aceptación:**
+  - **Given** habitaciones activas y reservas vigentes, **When** el administrador abre el dashboard, **Then** visualiza los porcentajes y el calendario de 7 días coherentes con la base de datos.
+- **Dependencias:** HU-025.
+- **Requisitos funcionales relacionados:** RF-039, RF-040.
+
+---
+
+## Backlog de Versión Futura (Fuera del MVP — Sprints posteriores)
+
+| ID | Funcionalidad | Actor | Versión objetivo | Motivo de exclusión del MVP |
+| :--- | :--- | :--- | :--- | :--- |
+| **HU-FUT-01** | Mapa interactivo de hoteles | Visitante / Cliente | Versión 2.0 | Requiere coordenadas geográficas y dependencia externa de mapas. |
+| **HU-FUT-02** | Lista de hoteles favoritos | Cliente | Versión 2.0 | Requiere tabla `favoritos` y endpoints adicionales no esenciales para reservar. |
+| **HU-FUT-03** | Comparador de hasta 3 hoteles | Visitante / Cliente | Versión 2.0 | Mejora secundaria de exploración. |
+| **HU-FUT-04** | Código QR de validación en recepción | Cliente / Admin | Versión 2.0 | Requiere validación criptográfica y endpoint de escaneo. |
+| **HU-FUT-05** | Centro avanzado de alertas administrativas | Administrador | Versión 2.0 | El MVP ya cubre conteo de pendientes y notificaciones internas al cliente. |
+| **HU-FUT-06** | Historial detallado de auditoría administrativa | Administrador | Versión 2.0 | Exige tabla de auditoría e interceptores transversales. |

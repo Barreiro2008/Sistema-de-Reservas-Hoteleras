@@ -1,12 +1,8 @@
 /**
- * Estadia — Módulo de catálogo, búsqueda, mapa interactivo, favoritos, comparador y detalle.
+ * Estadia — Módulo de catálogo, búsqueda, filtros y detalle de hoteles (MVP).
  */
 
-let selectedCompareIds = [];
-let leafletMap = null;
-let leafletMarkersLayer = null;
-
-function renderHotelCard(hotel, basePath = '', querySuffix = '', options = {}) {
+function renderHotelCard(hotel, basePath = '', querySuffix = '') {
   const minPrice = getHotelMinPrice(hotel.id);
   const priceText = minPrice !== null ? formatCOP(minPrice) : 'Consultar';
   const tagsHtml = (hotel.servicios || [])
@@ -14,20 +10,9 @@ function renderHotelCard(hotel, basePath = '', querySuffix = '', options = {}) {
     .map(s => `<span class="tag">${escapeHtml(s)}</span>`)
     .join('');
 
-  const favActive = isFavorite(hotel.id);
-  const showCompare = Boolean(options.showCompare);
-  const isCompared = selectedCompareIds.includes(hotel.id);
-
   return `
     <article class="card hotel-card">
-      <div class="hotel-img-wrap">
-        <img src="${resolveAssetPath(hotel.imagen, basePath)}" alt="Fotografía de ${escapeHtml(hotel.nombre)}" class="hotel-card-img" loading="lazy" />
-        <button type="button" class="fav-btn ${favActive ? 'active' : ''}" data-fav-id="${hotel.id}" aria-label="${favActive ? 'Quitar de favoritos' : 'Guardar en favoritos'}" title="${favActive ? 'Quitar de favoritos' : 'Guardar en favoritos'}">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="${favActive ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-          </svg>
-        </button>
-      </div>
+      <img src="${resolveAssetPath(hotel.imagen, basePath)}" alt="Fotografía de ${escapeHtml(hotel.nombre)}" class="hotel-card-img" loading="lazy" />
       <div class="hotel-card-body">
         <div class="hotel-meta">
           <span>${escapeHtml(hotel.ciudad)}${hotel.departamento ? `, ${escapeHtml(hotel.departamento)}` : ''} &middot; ${escapeHtml(hotel.tipo)}</span>
@@ -36,12 +21,6 @@ function renderHotelCard(hotel, basePath = '', querySuffix = '', options = {}) {
         <h3 class="hotel-title">${escapeHtml(hotel.nombre)}</h3>
         <p class="hotel-desc">${escapeHtml(hotel.descripcion)}</p>
         <div class="tag-list">${tagsHtml}</div>
-        ${showCompare ? `
-          <label class="compare-check">
-            <input type="checkbox" data-compare-id="${hotel.id}" ${isCompared ? 'checked' : ''} />
-            Comparar hotel
-          </label>
-        ` : ''}
         <div class="hotel-card-footer">
           <div class="price-block">
             <span>Desde</span><br />
@@ -54,26 +33,11 @@ function renderHotelCard(hotel, basePath = '', querySuffix = '', options = {}) {
   `;
 }
 
-function bindFavoriteButtons(container, onToggle) {
-  container.querySelectorAll('[data-fav-id]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const id = Number(btn.dataset.favId);
-      const active = toggleFavorite(id);
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-label', active ? 'Quitar de favoritos' : 'Guardar en favoritos');
-      const svg = btn.querySelector('svg');
-      if (svg) svg.setAttribute('fill', active ? 'currentColor' : 'none');
-      if (typeof onToggle === 'function') onToggle();
-    });
-  });
-}
-
 function initHomePage() {
   const featuredGrid = document.getElementById('featured-hotels-grid');
   if (featuredGrid) {
     const activeHotels = getHotels().filter(h => h.activo).slice(0, 3);
     featuredGrid.innerHTML = activeHotels.map(h => renderHotelCard(h, '')).join('');
-    bindFavoriteButtons(featuredGrid);
   }
 
   const form = document.getElementById('home-search-form');
@@ -118,48 +82,6 @@ function initHomePage() {
   }
 }
 
-function updateHotelsMap(filteredHotels, querySuffix) {
-  const mapEl = document.getElementById('hotels-map');
-  if (!mapEl) return;
-
-  if (typeof window.L === 'undefined') {
-    mapEl.innerHTML = '<div style="padding:24px; text-align:center; color:var(--color-text-muted);">Mapa interactivo no disponible sin conexión a OpenStreetMap (Leaflet).</div>';
-    return;
-  }
-
-  if (!leafletMap) {
-    leafletMap = window.L.map('hotels-map').setView([6.2, -75.2], 6);
-    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-    }).addTo(leafletMap);
-    leafletMarkersLayer = window.L.layerGroup().addTo(leafletMap);
-  }
-
-  leafletMarkersLayer.clearLayers();
-  const bounds = [];
-
-  filteredHotels.forEach(h => {
-    if (typeof h.lat !== 'number' || typeof h.lng !== 'number') return;
-    const minPrice = getHotelMinPrice(h.id);
-    const popupHtml = `
-      <div style="min-width:190px; font-family:inherit;">
-        <img src="../${escapeHtml(h.imagen)}" alt="${escapeHtml(h.nombre)}" style="width:100%; height:90px; object-fit:cover; border-radius:4px; margin-bottom:6px;" />
-        <strong style="display:block; font-size:0.95rem;">${escapeHtml(h.nombre)}</strong>
-        <span style="font-size:0.82rem; color:#475569;">${escapeHtml(h.ciudad)} &middot; Desde ${minPrice !== null ? formatCOP(minPrice) : 'Consultar'}</span>
-        <div style="margin-top:8px;">
-          <a href="detalle-hotel.html?id=${h.id}${querySuffix}" class="btn btn-primary btn-sm" style="color:#fff;">Ver hotel</a>
-        </div>
-      </div>
-    `;
-    window.L.marker([h.lat, h.lng]).bindPopup(popupHtml).addTo(leafletMarkersLayer);
-    bounds.push([h.lat, h.lng]);
-  });
-
-  if (bounds.length > 0) {
-    leafletMap.fitBounds(bounds, { padding: [35, 35], maxZoom: 12 });
-  }
-}
-
 function initHotelsPage() {
   const params = new URLSearchParams(window.location.search);
   const fUbicacion = document.getElementById('filter-ubicacion');
@@ -170,12 +92,9 @@ function initHotelsPage() {
   const fRating = document.getElementById('filter-rating');
   const fTipo = document.getElementById('filter-tipo');
   const fOrden = document.getElementById('filter-orden');
-  const fOnlyFavs = document.getElementById('filter-only-favs');
   const resultsGrid = document.getElementById('hotels-results-grid');
   const resultsCount = document.getElementById('results-count');
   const clearBtn = document.getElementById('btn-clear-filters');
-  const mapPanel = document.getElementById('map-panel');
-  const btnToggleMap = document.getElementById('btn-toggle-map');
 
   if (!resultsGrid) return;
 
@@ -190,80 +109,6 @@ function initHotelsPage() {
   }
   if (fHuespedes && params.get('huespedes')) fHuespedes.value = params.get('huespedes');
 
-  function updateCompareBar() {
-    const bar = document.getElementById('compare-bar');
-    const countEl = document.getElementById('compare-count');
-    if (!bar || !countEl) return;
-    countEl.textContent = String(selectedCompareIds.length);
-    bar.classList.toggle('visible', selectedCompareIds.length > 0);
-  }
-
-  function openCompareModal() {
-    const modal = document.getElementById('compare-modal');
-    const body = document.getElementById('compare-table-body');
-    if (!modal || !body) return;
-    const hotels = getHotels().filter(h => selectedCompareIds.includes(h.id));
-    body.innerHTML = `
-      <div class="table-responsive">
-        <table>
-          <thead>
-            <tr>
-              <th>Criterio</th>
-              ${hotels.map(h => `<th>${escapeHtml(h.nombre)}</th>`).join('')}
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Ubicación</strong></td>
-              ${hotels.map(h => `<td>${escapeHtml(h.ciudad)}${h.departamento ? `, ${escapeHtml(h.departamento)}` : ''}</td>`).join('')}
-            </tr>
-            <tr>
-              <td><strong>Tipo</strong></td>
-              ${hotels.map(h => `<td>${escapeHtml(h.tipo)}</td>`).join('')}
-            </tr>
-            <tr>
-              <td><strong>Precio desde</strong></td>
-              ${hotels.map(h => `<td><strong>${formatCOP(getHotelMinPrice(h.id) || 0)}</strong> / noche</td>`).join('')}
-            </tr>
-            <tr>
-              <td><strong>Calificación</strong></td>
-              ${hotels.map(h => `<td>${Number(h.calificacion).toFixed(1)} / 5.0</td>`).join('')}
-            </tr>
-            <tr>
-              <td><strong>Capacidad máx.</strong></td>
-              ${hotels.map(h => `<td>Hasta ${getHotelMaxCapacity(h.id)} huéspedes</td>`).join('')}
-            </tr>
-            <tr>
-              <td><strong>Servicios</strong></td>
-              ${hotels.map(h => `<td>${escapeHtml((h.servicios || []).join(', '))}</td>`).join('')}
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    `;
-    modal.classList.add('open');
-  }
-
-  document.getElementById('btn-open-compare')?.addEventListener('click', openCompareModal);
-  document.getElementById('btn-clear-compare')?.addEventListener('click', () => {
-    selectedCompareIds = [];
-    updateCompareBar();
-    applyFilters();
-  });
-  document.getElementById('btn-close-compare-modal')?.addEventListener('click', () => {
-    document.getElementById('compare-modal')?.classList.remove('open');
-  });
-
-  btnToggleMap?.addEventListener('click', () => {
-    if (!mapPanel) return;
-    const hidden = mapPanel.style.display === 'none';
-    mapPanel.style.display = hidden ? 'block' : 'none';
-    btnToggleMap.textContent = hidden ? 'Ocultar mapa' : 'Mostrar mapa';
-    if (hidden && leafletMap) {
-      setTimeout(() => leafletMap.invalidateSize(), 150);
-    }
-  });
-
   function applyFilters() {
     const ubicacion = (fUbicacion?.value || '').trim().toLowerCase();
     const entrada = fEntrada?.value || '';
@@ -273,7 +118,6 @@ function initHotelsPage() {
     const minRating = Number(fRating?.value || 0);
     const tipo = fTipo?.value || '';
     const orden = fOrden?.value || 'recomendados';
-    const onlyFavs = Boolean(fOnlyFavs?.checked);
     const selectedServices = Array.from(document.querySelectorAll('input[name="servicio"]:checked')).map(cb => cb.value);
 
     const validRange = entrada && salida && calcNights(entrada, salida) > 0;
@@ -281,7 +125,6 @@ function initHotelsPage() {
 
     let filtered = getHotels().filter(h => {
       if (!h.activo) return false;
-      if (onlyFavs && !isFavorite(h.id)) return false;
       if (ubicacion) {
         const hay = `${h.ciudad} ${h.departamento || ''} ${h.pais} ${h.nombre}`.toLowerCase();
         if (!hay.includes(ubicacion)) return false;
@@ -321,8 +164,6 @@ function initHotelsPage() {
     if (huespedes > 1) q.set('huespedes', String(huespedes));
     const suffix = q.toString() ? `&${q.toString()}` : '';
 
-    updateHotelsMap(filtered, suffix);
-
     if (filtered.length === 0) {
       resultsGrid.innerHTML = `
         <div class="empty-state" style="grid-column: 1 / -1;">
@@ -333,27 +174,7 @@ function initHotelsPage() {
       return;
     }
 
-    resultsGrid.innerHTML = filtered.map(h => renderHotelCard(h, '../', suffix, { showCompare: true })).join('');
-    bindFavoriteButtons(resultsGrid, () => {
-      if (onlyFavs) applyFilters();
-    });
-
-    resultsGrid.querySelectorAll('[data-compare-id]').forEach(cb => {
-      cb.addEventListener('change', () => {
-        const id = Number(cb.dataset.compareId);
-        if (cb.checked) {
-          if (selectedCompareIds.length >= 3) {
-            cb.checked = false;
-            alert('Puedes comparar un máximo de 3 hoteles a la vez.');
-            return;
-          }
-          selectedCompareIds.push(id);
-        } else {
-          selectedCompareIds = selectedCompareIds.filter(x => x !== id);
-        }
-        updateCompareBar();
-      });
-    });
+    resultsGrid.innerHTML = filtered.map(h => renderHotelCard(h, '../', suffix)).join('');
   }
 
   document.getElementById('filters-form')?.addEventListener('submit', e => {
@@ -361,7 +182,7 @@ function initHotelsPage() {
     applyFilters();
   });
 
-  [fUbicacion, fEntrada, fSalida, fHuespedes, fPrecioMax, fRating, fTipo, fOrden, fOnlyFavs].forEach(el => {
+  [fUbicacion, fEntrada, fSalida, fHuespedes, fPrecioMax, fRating, fTipo, fOrden].forEach(el => {
     el?.addEventListener('change', applyFilters);
   });
   document.querySelectorAll('input[name="servicio"]').forEach(cb => cb.addEventListener('change', applyFilters));
@@ -375,7 +196,6 @@ function initHotelsPage() {
     if (fRating) fRating.value = '0';
     if (fTipo) fTipo.value = '';
     if (fOrden) fOrden.value = 'recomendados';
-    if (fOnlyFavs) fOnlyFavs.checked = false;
     document.querySelectorAll('input[name="servicio"]').forEach(cb => { cb.checked = false; });
     applyFilters();
   });
