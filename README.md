@@ -32,4 +32,5 @@ Plataforma web para la gestión integral de hoteles, habitaciones, disponibilida
 
 - [`docs/01-documento-requisitos.md`](docs/01-documento-requisitos.md) — Análisis, requisitos (RF/RNF/RN), arquitectura, modelo ER PostgreSQL, UML y trazabilidad.
 - [`docs/02-backlog-historias.md`](docs/02-backlog-historias.md) — Product Goal, Product Backlog (30 HU MVP + 6 futuras), Sprint Backlogs e Historias de Usuario.
-- [`docs/prototipo/index.html`](docs/prototipo/index.html) — Prototipo web navegable HTML/CSS/JS con datos de demostración.
+- [`docs/03-srs.md`](docs/03-srs.md) / [`docs/03-srs.pdf`](docs/03-srs.pdf) — Especificación formal de requisitos bajo IEEE Std 830-1998.
+- [`docs/mockups/prototipo/index.html`](docs/mockups/prototipo/index.html) — Prototipo web navegable HTML/CSS/JS ([Mockups en Google Stitch](https://stitch.google.com/projects/16108700948321487765)).
