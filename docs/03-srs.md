@@ -7,6 +7,7 @@
 **Estado:** Aprobado (Semana 1 — Análisis y diseño)  
 **Aprendiz:** Juan Manuel Barreiro Polo (SENA — ADSO)  
 **Repositorio oficial en GitHub:** https://github.com/Barreiro2008/Sistema-de-Reservas-Hoteleras  
+**Mockups en Google Stitch:** https://stitch.google.com/projects/16108700948321487765  
 
 ---
 
@@ -83,10 +84,11 @@ El **MVP (4 semanas)** cubre **8 módulos funcionales** (`Autenticación y usuar
 ### 1.4 Referencias
 1. **IEEE Std 830-1998:** *IEEE Recommended Practice for Software Requirements Specifications*.
 2. **Repositorio GitHub:** https://github.com/Barreiro2008/Sistema-de-Reservas-Hoteleras
-3. `README.md`: Visión general, stack tecnológico, roles, módulos y flujo de ramas Git Flow (`main`, `dev`, `QA`).
-4. `docs/01-documento-requisitos.md`: Análisis completo, arquitectura, modelo ER PostgreSQL, diagramas UML, seguridad (Ley 1581 de 2012) y matriz de trazabilidad.
-5. `docs/02-backlog-historias.md`: Product Backlog con 8 épicas, 30 historias de usuario MVP (`HU-001` a `HU-030`) y 6 historias futuras (`HU-FUT-01` a `HU-FUT-06`).
-6. `docs/prototipo/index.html`: Prototipo web navegable del MVP (11 pantallas HTML5/CSS3/JS).
+3. **Mockups en Google Stitch:** https://stitch.google.com/projects/16108700948321487765
+4. `README.md`: Visión general, stack tecnológico, roles, módulos y flujo de ramas Git Flow (`main`, `dev`, `QA`).
+5. `docs/01-documento-requisitos.md`: Análisis completo, arquitectura, modelo ER PostgreSQL, diagramas UML, seguridad (Ley 1581 de 2012) y matriz de trazabilidad.
+6. `docs/02-backlog-historias.md`: Product Backlog con 8 épicas, 30 historias de usuario MVP (`HU-001` a `HU-030`) y 6 historias futuras (`HU-FUT-01` a `HU-FUT-06`).
+7. `docs/mockups/prototipo/index.html`: Prototipo web navegable del MVP (11 pantallas HTML5/CSS3/JS).
 
 ### 1.5 Visión general del documento
 Este SRS sigue la Sección 5 del estándar **IEEE Std 830-1998**:
