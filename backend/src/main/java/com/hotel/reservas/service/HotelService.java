@@ -19,8 +19,11 @@ public class HotelService {
     }
 
     public Page<HotelResponse> listPublic(String ciudad, Pageable pageable) {
-        String filter = (ciudad == null || ciudad.isBlank()) ? null : ciudad.trim();
-        return hotelRepo.searchActive(filter, pageable).map(this::toResponse);
+        if (ciudad == null || ciudad.isBlank()) {
+            return hotelRepo.findByActivoTrue(pageable).map(this::toResponse);
+        }
+        return hotelRepo.findByActivoTrueAndCiudadContainingIgnoreCase(ciudad.trim(), pageable)
+                .map(this::toResponse);
     }
 
     public Page<HotelResponse> listAllAdmin(Pageable pageable) {
