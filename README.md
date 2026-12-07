@@ -1,35 +1,35 @@
 # Sistema de Reservas Hoteleras
 
-Proyecto formativo SENA (ADSO) — Diseño, planificación y desarrollo de un Sistema de Reservas Hoteleras con **Java**, **Spring Boot** y **PostgreSQL**.
+Plataforma web para la gestión integral de hoteles, habitaciones, disponibilidad y reservas con seguimiento operativo y control administrativo.
 
-- **Aprendiz:** Juan Manuel Barreiro Polo
+- **Aprendiz:** Juan Manuel Barreiro Polo (SENA — ADSO)
 - **Metodología:** Scrum simplificado (4 semanas)
-- **Estado actual:** Semana 1 completada — Análisis, Diseño, SRS PDF y Prototipo Web Navegable
 
-## Estructura del Repositorio
+## Tecnologías
 
-- `docs/` — Documentación completa de ingeniería de software ([Índice](docs/README.md)) y documento consolidado [SRS_Sistema_de_Reservas_Hoteleras.pdf](docs/SRS_Sistema_de_Reservas_Hoteleras.pdf).
-  - `docs/01_analisis/` — Planteamiento del problema, justificación, objetivos, alcance y actores.
-  - `docs/02_requisitos/` — 40 requisitos funcionales (MVP) + 6 futuros, 18 no funcionales, 18 reglas de negocio y 30 historias de usuario (MVP).
-  - `docs/03_planificacion/` — Product Goal, Product Backlog, Sprint Backlogs, cronograma y criterios Scrum.
-  - `docs/04_arquitectura/` — Arquitectura modular, diagramas, contratos REST y ADRs.
-  - `docs/05_base_datos/` — Modelo Entidad-Relación y diccionario de datos en PostgreSQL.
-  - `docs/06_uml/` — Diagramas UML (casos de uso, clases, actividades y secuencia).
-  - `docs/07_prototipos/` — Especificación UX/UI de las 15 interfaces del sistema.
-  - `docs/08_calidad/` — Atributos de calidad, riesgos, matriz de trazabilidad y guía de sustentación.
-- `prototipo/` — Prototipo web navegable en HTML5, CSS3 y JavaScript vanilla ([prototipo/index.html](prototipo/index.html)).
+- **Backend (Semana 2):** Java (LTS), Spring Boot, Spring Security (JWT + BCrypt), Spring Data JPA
+- **Base de datos:** PostgreSQL
+- **Frontend / Prototipo:** HTML5, CSS3, JavaScript vanilla
+- **Control de versiones:** Git y GitHub (Git Flow: `main`, `dev`, `QA`)
 
-## Cómo probar el Prototipo Web (Semana 1)
+## Alcance del MVP
 
-1. Abre [prototipo/index.html](prototipo/index.html) directamente en tu navegador o usando **Live Server** en Visual Studio Code.
-2. El prototipo utiliza datos de demostración almacenados localmente en `localStorage` (sin backend ni base de datos aún).
-3. Cuentas de demostración disponibles en `pages/login.html`:
-   - **Cliente:** `cliente@estadia.demo` / `Password123`
-   - **Administrador:** `admin@estadia.demo` / `Admin123`
+### Roles de Usuario
+1. **Visitante:** Explora hoteles, consulta habitaciones disponibles, aplica filtros y se registra.
+2. **Cliente:** Crea reservas, consulta su historial, modifica solicitudes pendientes, cancela (≥ 24 h) y ve notificaciones internas.
+3. **Administrador:** Gestiona hoteles, habitaciones y reservas, confirma o cancela solicitudes y consulta reportes de ocupación.
 
-## Flujo de Ramas (Git Flow adaptado)
+### Módulos del Sistema
+1. **Autenticación y usuarios:** Registro, inicio/cierre de sesión, perfil y roles (`CLIENTE`, `ADMIN`).
+2. **Gestión de hoteles:** Catálogo, contacto, servicios y activación/desactivación.
+3. **Gestión de habitaciones:** Tipos, capacidad, camas, tarifas y estado operativo.
+4. **Búsqueda y consulta:** Filtros por ubicación, fechas, precio y capacidad + calendario de 14 días.
+5. **Gestión de reservas:** Validación sin solapamiento, cálculo de noches/total, código único y comprobante imprimible.
+6. **Administración y reportes:** Confirmación/cancelación autorizada, indicadores y calendario de ocupación de 7 días.
+7. **Notificaciones internas:** Avisos en plataforma sobre creación, confirmación y cancelación de reservas.
 
-- `main`: versiones estables de producción.
-- `QA`: pruebas y validación integral.
-- `dev`: integración de funcionalidades y documentación.
-- `docs/*`, `feature/*`, `fix/*`, `test/*`: ramas auxiliares creadas desde `dev` e integradas mediante Pull Requests.
+## Estructura del Proyecto (Semana 1)
+
+- [`docs/01-documento-requisitos.md`](docs/01-documento-requisitos.md) — Análisis, requisitos (RF/RNF/RN), arquitectura, modelo ER PostgreSQL, UML y trazabilidad.
+- [`docs/02-backlog-historias.md`](docs/02-backlog-historias.md) — Product Goal, Product Backlog (30 HU MVP + 6 futuras), Sprint Backlogs e Historias de Usuario.
+- [`docs/prototipo/index.html`](docs/prototipo/index.html) — Prototipo web navegable HTML/CSS/JS con datos de demostración.
